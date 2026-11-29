@@ -32,6 +32,8 @@ import 'personal/alta_operativo_screen.dart';
 import 'personal/alta_operativo_viewmodel.dart';
 import 'personal/personal_screen.dart';
 import 'personal/personal_viewmodel.dart';
+import 'zona/filtro_zona_screen.dart';
+import 'zona/filtro_zona_viewmodel.dart';
 
 /// Rutas del admin. Solo quien trabaja este rol toca este archivo.
 List<RouteBase> rutasAdmin() => [
@@ -134,6 +136,18 @@ List<RouteBase> rutasAdmin() => [
     builder: (context, state) => ChangeNotifierProvider(
       create: (context) => AvisosViewModel(avisosRepository: context.read<AvisosRepository>())..cargar(),
       child: const AvisosScreen(rol: Rol.admin),
+    ),
+  ),
+  // E2 → E3, sin barra inferior: regresa a E2 la zona elegida (ResultadoZona)
+  GoRoute(
+    path: Rutas.zonaAdmin,
+    builder: (context, state) => ChangeNotifierProvider(
+      create: (context) => FiltroZonaViewModel(
+        adminRepository: context.read<AdminRepository>(),
+        // Sin filtros (por ejemplo, tras reiniciar la app) empieza sin zona y sin filtros
+        filtros: state.extra is FiltrosE2 ? state.extra! as FiltrosE2 : null,
+      )..cargar(),
+      child: const FiltroZonaScreen(),
     ),
   ),
   // E10 → E11 o E12, sin barra inferior (design.md)

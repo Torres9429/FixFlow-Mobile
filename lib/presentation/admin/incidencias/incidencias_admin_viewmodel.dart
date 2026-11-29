@@ -7,15 +7,16 @@ import '../../../domain/entities/estado_incidencia.dart';
 import '../../../domain/entities/incidencia_resumen.dart';
 import '../../../domain/entities/prioridad.dart';
 import '../../../domain/entities/tipo_incidencia.dart';
+import '../../../domain/entities/zona.dart';
 import '../../../domain/repositories/admin_repository.dart';
 import '../../../domain/repositories/incidence_type_repository.dart';
 import '../../core/estado_consulta.dart';
 import '../../core/mensajes.dart';
 import '../../core/notificador_seguro.dart';
 
-/// E2 Incidencias del municipio (HU-17): lista, búsqueda y filtros de estado, tipo y prioridad.
+/// E2 Incidencias del municipio (HU-17, HU-18): lista, búsqueda y filtros de estado, tipo, prioridad y zona.
 ///
-/// Todos los filtros viajan al back (`estado`, `tipoId`, `prioridad`, `q`): cada cambio
+/// Todos los filtros viajan al back (`estado`, `tipoId`, `prioridad`, `q`, `lat`/`lng`/`radioKm`): cada cambio
 /// vuelve a pedir la página 0 y el scroll infinito sigue pidiendo con los mismos filtros.
 class IncidenciasAdminViewModel extends ChangeNotifier with NotificadorSeguro {
   IncidenciasAdminViewModel({required this._adminRepository, required this._tiposRepository});
@@ -35,6 +36,9 @@ class IncidenciasAdminViewModel extends ChangeNotifier with NotificadorSeguro {
 
   /// Id del tipo elegido en el desplegable; vacío = Todos.
   String tipoId = '';
+
+  /// Círculo elegido en E3 (HU-18); `null` = sin zona.
+  Zona? zona;
 
   /// Catálogo activo para el desplegable de tipo; vacío si todavía no llegó.
   List<TipoIncidencia> tipos = const [];
@@ -107,6 +111,13 @@ class IncidenciasAdminViewModel extends ChangeNotifier with NotificadorSeguro {
     await _cargar(conEsqueleto: true);
   }
 
+  /// Viene de E3: «Aplicar zona» trae el círculo y «Borrar zona», `null`.
+  Future<void> cambiarZona(Zona? nueva) async {
+    if (nueva == null && zona == null) return;
+    zona = nueva;
+    await _cargar(conEsqueleto: true);
+  }
+
   Future<void> _cargar({required bool conEsqueleto}) async {
     // La petición que va a salir ya lleva el texto actual: sobra una búsqueda pendiente.
     _busquedaTimer?.cancel();
@@ -121,6 +132,7 @@ class IncidenciasAdminViewModel extends ChangeNotifier with NotificadorSeguro {
       prioridad: prioridad,
       tipoId: tipoId.isEmpty ? null : tipoId,
       q: busqueda.trim().isEmpty ? null : busqueda.trim(),
+      zona: zona,
     );
     if (generacion != _generacion) return;
 
@@ -147,6 +159,7 @@ class IncidenciasAdminViewModel extends ChangeNotifier with NotificadorSeguro {
       prioridad: prioridad,
       tipoId: tipoId.isEmpty ? null : tipoId,
       q: busqueda.trim().isEmpty ? null : busqueda.trim(),
+      zona: zona,
       pagina: _pagina + 1,
     );
     if (generacion != _generacion) {

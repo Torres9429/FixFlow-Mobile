@@ -17,6 +17,7 @@ import '../../core/widgets/estado_vacio.dart';
 import '../../core/widgets/incidencia_card.dart';
 import '../../core/widgets/lista_incidencias.dart';
 import '../../routing/rutas.dart';
+import '../zona/filtro_zona_viewmodel.dart';
 import 'incidencias_admin_viewmodel.dart';
 
 /// E2 Incidencias del municipio (HU-17).
@@ -178,15 +179,7 @@ class _Encabezado extends StatelessWidget {
                 onCambio: vm.cambiarTipo,
               ),
               const SizedBox(width: 8),
-              // La zona llega en HU-18: por ahora se ve pero no se puede elegir
-              const _Desplegable<String>(
-                id: 'zona',
-                etiqueta: 'Zona',
-                valor: '5 km',
-                opciones: [('5 km', '5 km')],
-                habilitado: false,
-                onCambio: _ignorar,
-              ),
+              _BotonZona(vm: vm),
             ],
           ),
         ),
@@ -195,7 +188,67 @@ class _Encabezado extends StatelessWidget {
   }
 }
 
-void _ignorar(String _) {}
+/// «Zona: Todas» o «Zona: 5 km». Abre E3 con los filtros actuales y aplica lo que regrese (HU-18).
+class _BotonZona extends StatelessWidget {
+  const _BotonZona({required this.vm});
+
+  final IncidenciasAdminViewModel vm;
+
+  Future<void> _abrirE3(BuildContext context) async {
+    final FiltrosE2 filtros = (
+      estado: vm.filtro,
+      prioridad: vm.prioridad,
+      tipoId: vm.tipoId.isEmpty ? null : vm.tipoId,
+      q: vm.busqueda.trim().isEmpty ? null : vm.busqueda.trim(),
+      zona: vm.zona,
+    );
+    final resultado = await context.push<ResultadoZona>(Rutas.zonaAdmin, extra: filtros);
+    // Con la flecha de regresar no llega nada y la zona se queda como estaba
+    if (resultado != null) await vm.cambiarZona(resultado.zona);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final zona = vm.zona;
+    final estilo = Theme.of(context).textTheme.bodyMedium?.copyWith(
+      fontSize: 12,
+      height: 16 / 12,
+      fontWeight: FontWeight.w600,
+      color: zona == null ? AppColors.textSecondary : AppColors.primary,
+    );
+
+    return Expanded(
+      child: Material(
+        color: AppColors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppTheme.radius),
+          side: BorderSide(color: zona == null ? AppColors.border : AppColors.primary, width: 1.5),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          key: const Key('filtro_zona'),
+          onTap: () => _abrirE3(context),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Zona: ${zona?.etiqueta ?? 'Todas'}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: estilo,
+                  ),
+                ),
+                const Icon(Icons.map_outlined, size: 16, color: AppColors.textSecondary),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 class _Desplegable<T> extends StatelessWidget {
   const _Desplegable({
@@ -204,7 +257,6 @@ class _Desplegable<T> extends StatelessWidget {
     required this.valor,
     required this.opciones,
     required this.onCambio,
-    this.habilitado = true,
   });
 
   final String id;
@@ -212,7 +264,6 @@ class _Desplegable<T> extends StatelessWidget {
   final T valor;
   final List<(T, String)> opciones;
   final ValueChanged<T> onCambio;
-  final bool habilitado;
 
   @override
   Widget build(BuildContext context) {
@@ -228,9 +279,9 @@ class _Desplegable<T> extends StatelessWidget {
       child: Container(
         key: Key('filtro_$id'),
         decoration: BoxDecoration(
-          color: habilitado ? AppColors.surface : AppColors.campoBloqueado,
+          color: AppColors.surface,
           borderRadius: radio,
-          border: Border.all(color: habilitado ? AppColors.border : AppColors.borderSubtle, width: 1.5),
+          border: Border.all(color: AppColors.border, width: 1.5),
         ),
         padding: const EdgeInsets.symmetric(horizontal: 10),
         child: DropdownButton<T>(
@@ -256,7 +307,7 @@ class _Desplegable<T> extends StatelessWidget {
               ),
           ],
           // El menú solo devuelve null al elegir la opción con valor null («Todas»).
-          onChanged: habilitado ? (v) => onCambio(v as T) : null,
+          onChanged: (v) => onCambio(v as T),
         ),
       ),
     );
