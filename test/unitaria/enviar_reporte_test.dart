@@ -6,12 +6,15 @@ import 'package:fix_flow/domain/entities/reporte_creado.dart';
 import 'package:fix_flow/domain/entities/reporte_nuevo.dart';
 import 'package:fix_flow/domain/entities/tipo_incidencia.dart';
 import 'package:fix_flow/domain/errors/falla_red.dart';
+import 'package:fix_flow/domain/repositories/direccion_repository.dart';
 import 'package:fix_flow/domain/validators/evidencia_validator.dart';
 import 'package:fix_flow/presentation/reporte/revision/revision_reporte_viewmodel.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../mocks.dart';
+
+class _MockDireccionRepository extends Mock implements DireccionRepository {}
 
 void main() {
   const bache = TipoIncidencia(id: '1', nombre: 'Bache', codigo: 'BACHE', orientacion: OrientacionFoto.suelo, anguloMin: 45, anguloMax: 90);
@@ -100,6 +103,21 @@ void main() {
 
       expect(modelo.creado, isNotNull);
       verify(() => evidencia.subirFoto(any())).called(1);
+    });
+
+    test('Carga dirección escrita de la captura para mostrarla junto al minimapa en B4', () async {
+      final direccionRepo = _MockDireccionRepository();
+      when(() => direccionRepo.direccion(18.92, -99.23)).thenAnswer((_) async => 'Av. Morelos 100, Centro');
+      final modelo = RevisionReporteViewModel(
+        reporte: reporte(),
+        evidenciaRepository: evidencia,
+        reportesRepository: reportes,
+        direccionRepository: direccionRepo,
+      );
+
+      await modelo.cargarDireccion();
+
+      expect(modelo.direccion, 'Av. Morelos 100, Centro');
     });
   });
 }

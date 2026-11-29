@@ -16,6 +16,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:provider/provider.dart';
 
 import 'package:fix_flow/presentation/core/theme/app_theme.dart';
+import 'package:fix_flow/presentation/core/widgets/mini_mapa.dart';
 import '../mocks.dart';
 
 class MockDireccionRepository extends Mock implements DireccionRepository {}
@@ -103,6 +104,31 @@ void main() {
       expect(find.text('Bache'), findsOneWidget);
       expect(find.text('Asignada'), findsOneWidget);
       expect(find.text('Calle Morelos 123'), findsOneWidget);
+      expect(find.byType(MiniMapa), findsOneWidget);
+    });
+
+    testWidgets('Pantallas D2 y E4 también muestran el minimapa con la ubicación de la incidencia', (tester) async {
+      configurarPantallaGrande(tester);
+      when(() => mockIncidencias.detalle(101)).thenAnswer((_) async => Result.ok(crearDetalle()));
+      when(() => mockIncidencias.historial(101)).thenAnswer((_) async => const Result.ok([]));
+      when(() => mockDireccion.direccion(any(), any())).thenAnswer((_) async => 'Calle Morelos 123');
+
+      for (final vista in [VistaDetalle.operativo, VistaDetalle.admin]) {
+        final vm = DetalleIncidenciaViewModel(
+          id: 101,
+          vista: vista,
+          incidenciasRepository: mockIncidencias,
+          direccionRepository: mockDireccion,
+          operativoRepository: mockOperativo,
+          reportesRepository: MockReportesCiudadanoRepository(),
+        );
+
+        await tester.pumpWidget(montarPantalla(vista: vista, vm: vm));
+        await vm.iniciar();
+        await tester.pumpAndSettle();
+
+        expect(find.byType(MiniMapa), findsOneWidget);
+      }
     });
   });
 

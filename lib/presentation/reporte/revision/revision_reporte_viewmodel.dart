@@ -4,6 +4,7 @@ import '../../../core/result.dart';
 import '../../../domain/entities/reporte_creado.dart';
 import '../../../domain/entities/reporte_nuevo.dart';
 import '../../../domain/errors/falla_red.dart';
+import '../../../domain/repositories/direccion_repository.dart';
 import '../../../domain/repositories/evidencia_repository.dart';
 import '../../../domain/repositories/reportes_ciudadano_repository.dart';
 import '../../../domain/validators/evidencia_validator.dart';
@@ -18,12 +19,16 @@ class RevisionReporteViewModel extends ChangeNotifier with NotificadorSeguro {
     required this.reporte,
     required this._evidenciaRepository,
     required this._reportesRepository,
+    this._direccionRepository,
   });
 
   final ReporteNuevo reporte;
   final EvidenciaRepository _evidenciaRepository;
   final ReportesCiudadanoRepository _reportesRepository;
+  final DireccionRepository? _direccionRepository;
 
+  /// Dirección escrita resuelta por geocodificación; mientras llega o si falla es `null`.
+  String? direccion;
   PasoEnvio paso = PasoEnvio.listo;
   String? error;
 
@@ -40,6 +45,13 @@ class RevisionReporteViewModel extends ChangeNotifier with NotificadorSeguro {
   String? get problema => validarEvidencia(reporte);
 
   bool get ocupado => paso != PasoEnvio.listo;
+
+  Future<void> cargarDireccion() async {
+    final repo = _direccionRepository;
+    if (repo == null) return;
+    direccion = await repo.direccion(reporte.latitud, reporte.longitud);
+    if (direccion != null) notifyListeners();
+  }
 
   Future<void> enviar() async {
     if (problema != null || ocupado) return;
