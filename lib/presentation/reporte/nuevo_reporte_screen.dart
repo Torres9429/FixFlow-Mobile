@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../domain/entities/tipo_incidencia.dart';
+import '../../domain/repositories/direccion_repository.dart';
 import '../../domain/repositories/evidencia_repository.dart';
 import '../../domain/repositories/reportes_ciudadano_repository.dart';
 import '../core/estado_consulta.dart';
@@ -70,6 +71,12 @@ class _NuevoReporteScreenState extends State<NuevoReporteScreen> {
     // Se leen antes de los await para no usar el context después
     final evidenciaRepository = context.read<EvidenciaRepository>();
     final reportesRepository = context.read<ReportesCiudadanoRepository>();
+    DireccionRepository? direccionRepository;
+    try {
+      direccionRepository = context.read<DireccionRepository>();
+    } on ProviderNotFoundException {
+      direccionRepository = null;
+    }
 
     if (vm.captura == null && !await _capturarFoto(vm, tipo)) return;
     final reporte = await vm.armarReporte(_descripcion.text);
@@ -82,7 +89,8 @@ class _NuevoReporteScreenState extends State<NuevoReporteScreen> {
             reporte: reporte,
             evidenciaRepository: evidenciaRepository,
             reportesRepository: reportesRepository,
-          ),
+            direccionRepository: direccionRepository,
+          )..cargarDireccion(),
           child: const RevisionReporteScreen(),
         ),
       ),

@@ -7,15 +7,17 @@ import '../avisos/avisos_del_rol.dart';
 import '../avisos/avisos_screen.dart';
 import '../avisos/avisos_viewmodel.dart';
 import '../../domain/repositories/auth_repository.dart';
+import '../../domain/repositories/direccion_repository.dart';
 import '../../domain/repositories/evidencia_repository.dart';
 import '../../domain/repositories/operativo_repository.dart';
 import '../../domain/repositories/ubicacion_repository.dart';
-import '../core/widgets/pestana_pendiente.dart';
 import '../incidencia/ruta_detalle.dart';
 import '../incidencia/vista_detalle.dart';
 import '../routing/rutas.dart';
 import 'asignadas/asignadas_screen.dart';
 import 'asignadas/asignadas_viewmodel.dart';
+import 'mapa/mapa_asignadas_screen.dart';
+import 'mapa/mapa_asignadas_viewmodel.dart';
 import 'operativo_shell.dart';
 import 'solucion/solucion_screen.dart';
 import 'solucion/solucion_viewmodel.dart';
@@ -67,7 +69,14 @@ List<RouteBase> rutasOperativo() => [
         routes: [
           GoRoute(
             path: Rutas.mapaOperativo,
-            builder: (context, state) => const PestanaPendiente(titulo: 'Mapa', codigo: 'D5'),
+            builder: (context, state) => ChangeNotifierProvider(
+              create: (context) => MapaAsignadasViewModel(
+                operativoRepository: context.read<OperativoRepository>(),
+                ubicacionRepository: context.read<UbicacionRepository>(),
+                direccionRepository: context.read<DireccionRepository>(),
+              )..iniciar(),
+              child: const MapaAsignadasScreen(),
+            ),
           ),
         ],
       ),

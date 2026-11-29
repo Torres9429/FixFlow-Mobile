@@ -6,7 +6,9 @@ import 'dart:io';
 import 'package:fix_flow/core/result.dart';
 import 'package:fix_flow/domain/entities/reporte_nuevo.dart';
 import 'package:fix_flow/domain/entities/tipo_incidencia.dart';
+import 'package:fix_flow/domain/repositories/direccion_repository.dart';
 import 'package:fix_flow/presentation/core/theme/app_theme.dart';
+import 'package:fix_flow/presentation/core/widgets/mini_mapa.dart';
 import 'package:fix_flow/presentation/reporte/revision/revision_reporte_screen.dart';
 import 'package:fix_flow/presentation/reporte/revision/revision_reporte_viewmodel.dart';
 import 'package:flutter/material.dart';
@@ -15,6 +17,8 @@ import 'package:mocktail/mocktail.dart';
 import 'package:provider/provider.dart';
 
 import '../mocks.dart';
+
+class _MockDireccionRepository extends Mock implements DireccionRepository {}
 
 void main() {
   late MockEvidenciaRepository mockEvidencia;
@@ -125,17 +129,23 @@ void main() {
         (tester) async {
       configurarPantallaGrande(tester);
       final reporte = crearReporte(latitud: 18.9220, longitud: -99.2340);
+      final mockDireccion = _MockDireccionRepository();
+      when(() => mockDireccion.direccion(18.9220, -99.2340))
+          .thenAnswer((_) async => 'Av. Plan de Ayala 500, Centro');
       final vm = RevisionReporteViewModel(
         reporte: reporte,
         evidenciaRepository: mockEvidencia,
         reportesRepository: mockReportes,
-      );
+        direccionRepository: mockDireccion,
+      )..cargarDireccion();
 
       await tester.pumpWidget(montarPantalla(vm));
       await tester.pumpAndSettle();
 
-      // Verificar que se muestra la tarjeta de ubicación
+      // Verificar que se muestra la tarjeta de ubicación, dirección y minimapa
       expect(find.text('Ubicación detectada'), findsOneWidget);
+      expect(find.text('Av. Plan de Ayala 500, Centro'), findsOneWidget);
+      expect(find.byType(MiniMapa), findsOneWidget);
       // Coordenadas formateadas
       expect(find.textContaining('18.9220° N'), findsOneWidget);
       expect(find.textContaining('99.2340° W'), findsOneWidget);

@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import '../../core/formato_fecha.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/mini_mapa.dart';
 import '../../routing/rutas.dart';
 import 'revision_reporte_viewmodel.dart';
 
@@ -121,10 +122,9 @@ class RevisionReporteScreen extends StatelessWidget {
               children: [
                 Text('Ubicación detectada', style: meta),
                 const SizedBox(height: 2),
-                // La dirección escrita llega con `geocoding` (design.md §2)
-                Text('Dirección no disponible', style: tituloTarjeta),
+                Text(vm.direccion ?? 'Dirección no disponible', style: tituloTarjeta),
                 const SizedBox(height: 8),
-                const _MiniMapaProvisional(),
+                MiniMapa(latitud: reporte.latitud, longitud: reporte.longitud),
                 const SizedBox(height: 12),
                 Text(
                   _coordenadas(reporte.latitud, reporte.longitud),
@@ -259,26 +259,6 @@ class _EtiquetaEnVivo extends StatelessWidget {
             style: estilo?.copyWith(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// Lugar del minimapa de 160 con el punto de la captura; el mapa real todavía no está.
-class _MiniMapaProvisional extends StatelessWidget {
-  const _MiniMapaProvisional();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 160,
-      decoration: BoxDecoration(color: AppColors.surfaceMuted, borderRadius: BorderRadius.circular(AppTheme.radius)),
-      alignment: Alignment.center,
-      child: Container(
-        width: 36,
-        height: 36,
-        decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
-        child: const Icon(Icons.location_on, size: 20, color: Colors.white),
       ),
     );
   }
