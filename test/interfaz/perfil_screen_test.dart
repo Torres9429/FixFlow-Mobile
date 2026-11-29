@@ -98,9 +98,20 @@ void main() {
       expect(find.text('Cambiar contraseña'), findsOneWidget);
     });
 
-    testWidgets('Si falla la consulta muestra el error y Reintentar', (tester) async {
+    testWidgets('Sin internet muestra A4 «Sin conexión» y Reintentar', (tester) async {
       final repo = MockAuthRepository();
       when(repo.miPerfil).thenAnswer((_) async => const Result.error(SinConexion()));
+
+      await _abrirPerfil(tester, repo);
+
+      expect(find.text('Sin conexión'), findsOneWidget);
+      expect(find.byIcon(Icons.wifi_off), findsOneWidget);
+      expect(find.text('Reintentar'), findsOneWidget);
+    });
+
+    testWidgets('Si el servidor falla muestra «No se pudo cargar» y Reintentar', (tester) async {
+      final repo = MockAuthRepository();
+      when(repo.miPerfil).thenAnswer((_) async => const Result.error(ErrorDelServidor(500)));
 
       await _abrirPerfil(tester, repo);
 

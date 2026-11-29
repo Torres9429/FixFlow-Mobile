@@ -25,7 +25,8 @@ class AvisosScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<AvisosViewModel>();
-    // C1 y D6 viven en el shell: si el contador sube (push o volver a la app), la lista se recarga
+    // C1, D6 y E7 se abren con la campana, fuera del shell, así que el contador puede no estar (null).
+    // Si está y sube (push o volver a la app), la lista se recarga
     final contador = context.watch<ContadorAvisosViewModel?>();
     WidgetsBinding.instance.addPostFrameCallback((_) => vm.sincronizar(contador?.noLeidos));
 

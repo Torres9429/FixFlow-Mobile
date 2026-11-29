@@ -100,8 +100,11 @@ El operativo registra **una sola foto** y una descripción obligatoria de hasta 
 
 ### Avisos
 
-- Solo hay bandeja dentro de la app. No hay notificaciones push.
-- Un punto naranja marca que hay avisos no leídos.
+- La bandeja vive dentro de la app y se abre con la campana de la barra superior, en los tres roles.
+- Además llega una **notificación push** (FCM) con el mismo título y mensaje. El push complementa la bandeja, no la reemplaza: lo que llegó por push también queda en la bandeja.
+  - Al tocar el push con la app cerrada o en segundo plano, se abre el detalle de la incidencia.
+  - Con la app abierta, se muestra un snackbar con el mensaje y la acción «Ver».
+- Un punto naranja en la campana marca que hay avisos no leídos.
 - Estos son los únicos avisos que existen, con el texto que manda el servidor:
 
 | Recibe | Título | Mensaje |
@@ -254,12 +257,12 @@ El operativo registra **una sola foto** y una descripción obligatoria de hasta 
 | Sin conexión | wifi_off |
 | Sin permiso de cámara | no_photography |
 | Ubicación no disponible | location_off |
-| Sin reportes | inbox |
+| Sin reportes | assignment_turned_in en C4; inbox cuando un filtro no tiene resultados |
 
 **Solo hay iconos en:**
 
 - Barra inferior.
-- Barra superior: regresar, perfil y campana.
+- Barra superior: regresar y campana.
 - Botón Reportar.
 - Cerrar la cámara y mostrar la contraseña.
 - Pantallas de estado A4, B6, B7 y C4, a 48 px.
@@ -274,23 +277,21 @@ El operativo registra **una sola foto** y una descripción obligatoria de hasta 
 ### Barra superior
 
 - Fondo blanco, sin elevación y sin cambio de color al desplazarse. Nunca azul.
-- **Pantallas principales** (B1, D1, E1): logo + «FixFlow» a la izquierda. A la derecha, un círculo de 40 con borde `#E4E8EC`:
-  - Ciudadano y operativo: botón de perfil.
-  - Admin: campana que abre Avisos, con el punto naranja si hay no leídos.
+- **Pantallas principales** (B1, D1, D5, E1, E2, E8): logo + «FixFlow» a la izquierda. A la derecha, un círculo de 40 con borde `#E4E8EC` con la **campana**, que abre la bandeja de avisos del rol (C1, D6 o E7) y lleva el punto naranja de 8 px si hay no leídos. Es igual en los tres roles; el perfil es una pestaña de la barra inferior.
 - **Pantallas interiores:** flecha de regresar y título de 17/700. Una acción menor, como «Marcar todo como leído», va como botón de texto a la derecha.
 
 ### Barra de navegación inferior
 
 | Rol | Pestañas |
 | --- | --- |
-| Ciudadano | Mis reportes · **Reportar** (botón central naranja de 56) · Avisos |
-| Personal operativo | Asignadas · Mapa · Avisos |
+| Ciudadano | Mis reportes · **Reportar** (botón central naranja de 56) · Perfil |
+| Personal operativo | Asignadas · Mapa · Perfil |
 | Administrador | Inicio · Personal · Incidencias · Perfil |
 
 - Fondo blanco con la sombra hacia arriba.
 - La pestaña activa va en `#0B3C5D` con su etiqueta en 600; las inactivas, en `#59616C`.
-- Si hay avisos no leídos, la pestaña Avisos lleva un punto naranja de 8 px sin número.
-- **Solo aparece en las pantallas que son pestañas:** B1, C1, C4, D1, D5, D6, E1, E2, E8 y A3 cuando la ve el administrador. Todas las demás llevan flecha de regresar y no tienen barra.
+- Ninguna pestaña lleva punto: el de avisos no leídos va en la campana de la barra superior.
+- **Solo aparece en las pantallas que son pestañas:** B1, C4, D1, D5, E1, E2, E8 y A3 (en los tres roles). Todas las demás, incluidas las bandejas C1, D6 y E7, llevan flecha de regresar y no tienen barra.
 
 ### Estado y prioridad: dos indicadores distintos
 
@@ -335,7 +336,7 @@ El operativo registra **una sola foto** y una descripción obligatoria de hasta 
 
 ### Secciones del detalle (C2, D2, D4, E4)
 
-Barra superior con flecha de regreso y el título «Detalle del reporte» (C2) o «Detalle de la incidencia» (D2, E4). El detalle se abre dentro de la pestaña de donde vino, así que la barra inferior sigue visible.
+Barra superior con flecha de regreso y el título «Detalle del reporte» (C2), «Detalle de la incidencia» (D2, E4) o «Incidencia reabierta» (D4). El detalle se abre dentro de la pestaña de donde vino, así que la barra inferior sigue visible.
 
 De arriba hacia abajo, con 24 entre secciones y 20 de margen lateral. **Cada sección va en su propio bloque** `#F2F4F7` con radio 14 y 16 de padding, no todo en una sola tarjeta. Salvo el encabezado, cada bloque lleva arriba su título en 17/700 y, si aplica, un dato en meta a la derecha.
 
@@ -352,7 +353,7 @@ De arriba hacia abajo, con 24 entre secciones y 20 de margen lateral. **Cada sec
    - Debajo de cada una, solo la fecha. Si la foto del reporte se tomó sin acelerómetro, debajo de su fecha va «Foto sin validación de inclinación» en meta.
    - Si todavía no hay solución, la foto del reporte va a todo el ancho.
 4. **Solución** (solo si ya se registró): la descripción en cuerpo y la meta «Luis Ramírez · hoy, 10:45».
-5. **Motivo de la reapertura** (solo si se reabrió; a la derecha, «1 reapertura» o «2 reaperturas»): el motivo que escribió el ciudadano, en cuerpo.
+5. **Motivo de la reapertura** (solo si se reabrió; a la derecha, «1 reapertura» o «2 reaperturas»): el motivo que escribió el ciudadano, en cuerpo. En D4 lleva debajo la meta «Ciudadano · 28 nov, 10:30».
 6. **Personas:**
    - «Responsable» en meta y el nombre en 15/600 a la derecha; mientras está Pendiente, «Sin asignar» en `#59616C`.
    - Solo en E4, separado por un divisor: «Reportó» con el nombre del ciudadano. C2 y D2 no lo muestran (Privacidad).
@@ -375,7 +376,7 @@ De arriba hacia abajo, con 24 entre secciones y 20 de margen lateral. **Cada sec
 | Secundario | Contorno de 1.5 px `#0B3C5D`, texto azul marino, 54 de alto | Alternativa a la primaria |
 | Texto | Texto `#0B3C5D` en 700, sin fondo | Acciones menores: «Ver todo», «Marcar todo como leído», «Cancelar» en diálogos |
 | Destructivo | Relleno `#B3261E`, texto blanco, 54 de alto, radio 14 | «Cerrar sesión» en A3 y la confirmación de A3c, E8a y E12a. En E12, «Desactivar» va como botón de texto rojo que abre E12a |
-| Reportar | Círculo naranja de 56 con «+» y la etiqueta «Reportar» debajo | Solo en la barra del ciudadano |
+| Reportar | Círculo naranja de 56 con «+» blanco y la etiqueta «Reportar» debajo | Solo en la barra del ciudadano |
 
 Los botones no llevan iconos ni flechas junto al texto.
 
@@ -397,6 +398,7 @@ Los botones no llevan iconos ni flechas junto al texto.
 - Cada fila lleva un título en 15/600, el mensaje en 1–2 líneas y la meta con «hace 2 h».
 - **No leído:** punto naranja de 8 a la izquierda y título en 700. **Leído:** sin punto y título en 500.
 - «Marcar todo como leído» va como botón de texto en la barra superior.
+- Se abren con la campana, encima de las pestañas: llevan flecha de regresar y no tienen barra inferior.
 
 ### Panel del admin (E1)
 
@@ -419,6 +421,16 @@ Los botones no llevan iconos ni flechas junto al texto.
 - **Bajo el disparador:** una línea de texto blanco con la instrucción. Además, «GPS listo» como texto, sin icono.
 - **Sin acelerómetro (B3e):** no hay barra de inclinación. La píldora dice «Bache · sin guía de inclinación», el disparador siempre está activo y bajo él va «Tu teléfono no tiene sensor de inclinación».
 
+### Mapas (B4, C2, D2, D4, D5, E3, E4)
+
+- Google Maps en todos los casos. La clave no está en el repo: va en `android/local.properties`.
+- **Minimapa** (B4 y la sección Ubicación del detalle): 160 de alto, radio 14, fijo (sin gestos ni botones) y con un solo marcador en el punto de la captura. Mientras carga se ve `#F2F4F7`.
+- **Mapa interactivo** (D5 y E3): ocupa todo el espacio bajo la barra superior.
+  - Un pin por incidencia: círculo del color de su prioridad (`#B3261E`, `#8A5300`, `#45555E`) con borde blanco y un número, y encima una píldora blanca con el número. El pin elegido es más grande, con la píldora en `#0B3C5D` y la distancia junto al número.
+  - La posición del usuario va como un punto `#0B3C5D` con halo y la píldora «Tú estás aquí».
+  - Al abrir, la cámara encuadra todos los puntos.
+  - Los controles flotan sobre el mapa en tarjetas blancas de radio 12 con sombra: botones de 44 para centrar en mi ubicación, acercar y alejar.
+
 ### Diálogos de confirmación (A3c, E8a, E12a, iniciar atención)
 
 - Hoja inferior blanca con título (17/700), una línea de explicación y dos botones: «Cancelar» como texto y la acción.
@@ -430,6 +442,7 @@ Los botones no llevan iconos ni flechas junto al texto.
 - **Primera carga:** 3 tarjetas esqueleto en `#EEF1F4`.
 - **Acción en curso:** su botón se desactiva y muestra un indicador circular de 20.
 - **Confirmaciones y errores que no bloquean:** un snackbar con el texto del servidor.
+- **Una consulta falla:** pantalla de estado con «Reintentar». Si fue por falta de internet, es A4 (wifi_off, «Sin conexión»); si fue otra cosa, cloud_off y «No se pudo cargar».
 
 ---
 
@@ -487,8 +500,8 @@ Cada pantalla es un tablero de 390 × 844 con su código y nombre en el título,
   - Muestra: nombre y apellidos, correo, contraseña (con la ayuda «Mínimo 8 caracteres, con letras y números»), confirmar contraseña (con el error de ejemplo «Las contraseñas no coinciden»), «Crear cuenta» y «¿Ya tienes cuenta? Inicia sesión».
   - Acciones: Crear cuenta → A1 con el snackbar «Cuenta creada. Inicia sesión.».
 - **A3 Perfil:**
-  - Muestra: iniciales en un círculo, nombre, correo, chip de rol; filas «Editar mis datos» y «Cambiar contraseña» con chevron; versión de la app; «Cerrar sesión» destructivo al final.
-  - Para el ciudadano y el operativo se abre desde el botón de perfil, con flecha de regresar. Para el admin es una pestaña, con barra.
+  - Muestra: iniciales en un círculo, nombre, correo, chip de rol; filas «Editar mis datos» y «Cambiar contraseña» con chevron; «FixFlow · versión 1.1.0» (la versión del APK instalado); «Cerrar sesión» destructivo al final.
+  - Es una pestaña en los tres roles, con barra inferior y sin flecha de regresar.
 - **A3a Editar mis datos:**
   - Muestra: nombre, apellidos, correo bloqueado y la nota «El correo y el rol no se pueden cambiar desde la app».
   - Acciones: Guardar cambios → A3; Cancelar → A3.
@@ -501,23 +514,25 @@ Cada pantalla es un tablero de 390 × 844 con su código y nombre en el título,
 - **A4 Sin conexión:**
   - Muestra: icono wifi_off, «Sin conexión» y «No pudimos comunicarnos con FixFlow. Revisa tu internet; lo que capturaste no se perdió.».
   - Acciones: Reintentar → repite la acción.
+  - Aparece de dos formas: como pantalla de estado cuando una lista o un detalle no carga por falta de internet (con «…Revisa tu internet e intenta de nuevo.»), y como aviso dentro de B4 cuando falla el envío. En B4 la foto y los datos se conservan y «Reintentar» envía sin volver a subir la foto (RNF-08).
 
 ### B · Ciudadano: crear reporte
 
 - **B1 Mis reportes (pestaña):**
   - Muestra: «Hola, Ana», chips Todas · Pendiente · Asignada · En proceso · Resuelta · Reabierta · Cerrada, y tarjetas 000097 (Resuelta, primero, con «Confirmar resolución»), 000142, 000123 y 000118.
-  - Acciones: tarjeta → C2; Reportar → B2; Avisos → C1; perfil → A3.
+  - Acciones: tarjeta → C2; Reportar → B2; campana → C1; pestaña Perfil → A3.
 - **B2 Nuevo reporte:**
-  - Muestra: «Paso 1 de 2», tipo de incidencia (abre una hoja inferior con los 9 tipos), foto con «Tomar foto» o, ya tomada, con «Volver a capturar» y la fecha, y descripción con contador 0/500. Debajo de la foto, una sola línea gris: «La cámara te guiará para inclinar el teléfono». Sin tarjetas de ayuda sobre la captura ni listas de sensores.
-  - Sin acelerómetro: arriba de los tipos, una tarjeta informativa (fondo `#E1ECF4`, icono info) con «Tu teléfono no puede medir la inclinación: puedes reportar cualquier tipo y la foto se envía sin validar el ángulo». La línea gris de la foto no se muestra.
-  - Acciones: Tomar foto → B3, B3c o B3d según el tipo (B3e sin acelerómetro); Revisar y enviar → B4.
-- **B3 Cámara: ángulo correcto:** Bache, apunta hacia el suelo, 62° en zona válida, disparador activo. Tomar foto → B2 con la foto.
+  - Muestra: «Paso 1 de 2», tipo de incidencia (abre una hoja inferior con los 9 tipos, cada uno con cómo se toma su foto) y descripción con contador 0/500. **No hay espacio de foto en B2:** la foto se toma al continuar. Encima del botón, una línea gris: «Al continuar se abre la cámara con guía de inclinación y GPS.». Sin tarjetas de ayuda sobre la captura ni listas de sensores.
+  - Sin acelerómetro: arriba de los tipos, una tarjeta informativa (fondo `#E1ECF4`, icono info) con «Tu teléfono no puede medir la inclinación: puedes reportar cualquier tipo y la foto se envía sin validar el ángulo.». La línea gris dice «Al continuar se abre la cámara con GPS, sin guía de inclinación.».
+  - Acciones: «Continuar a captura» → B3, B3c o B3d según el tipo (B3e sin acelerómetro) → B4.
+- **B3 Cámara: ángulo correcto:** Bache, apunta hacia el suelo, 62° en zona válida, disparador activo. Tomar foto → B4.
 - **B3b Cámara: ajustar el ángulo:** la misma cámara con 18° y «Faltan 27°. Inclina el teléfono hacia el suelo». Disparador desactivado.
 - **B3c Cámara: hacia arriba:** Luminaria apagada o dañada, −35° en zona válida, «Puedes tomarla de lejos: basta con apuntar hacia arriba».
 - **B3d Cámara: sin restricción:** Fuga de agua, cualquier ángulo (5°), «Encuadra el problema como mejor se vea. La inclinación se guarda con la foto».
-- **B3e Cámara: sin sensor de inclinación:** Bache en un teléfono sin acelerómetro. Sin barra de inclinación, disparador activo y «Tu teléfono no tiene sensor de inclinación». Tomar foto → B2 con la foto; en B4 se ve «Sin sensor de inclinación» en lugar de los grados.
+- **B3e Cámara: sin sensor de inclinación:** Bache en un teléfono sin acelerómetro. Sin barra de inclinación, disparador activo y «Tu teléfono no tiene sensor de inclinación». Tomar foto → B4, donde se ve «Sin sensor de inclinación» en lugar de los grados.
 - **B4 Revisar y enviar:**
-  - Muestra: «Paso 2 de 2», foto, tipo, descripción, «Fecha y hora: se asignan al enviar», dirección con minimapa y la nota «La ubicación se toma del GPS y no se puede editar».
+  - Muestra: «Paso 2 de 2», foto, tipo, descripción, «Fecha y hora: se asignan al enviar», la dirección escrita (la calcula el teléfono; mientras llega, «Dirección no disponible»), el minimapa con el punto de la captura y la nota «La ubicación se toma del GPS y no se puede editar».
+  - Sin internet al enviar: aviso A4 arriba del botón, que pasa a «Reintentar».
   - Acciones: Enviar reporte → B5; Editar (botón de texto) → B2.
 - **B5 Reporte enviado:**
   - Muestra, centrado: «Reporte enviado», el folio FX-2026-000142 en grande, «Bache · hoy, 10:48» y «Te avisaremos cada vez que cambie de estado».
@@ -531,8 +546,8 @@ Cada pantalla es un tablero de 390 × 844 con su código y nombre en el título,
 
 ### C · Ciudadano: seguimiento
 
-- **C1 Avisos (pestaña):**
-  - Muestra: avisos del ciudadano agrupados en Hoy / Esta semana, con «Marcar todo como leído».
+- **C1 Avisos (desde la campana de B1):**
+  - Muestra: avisos del ciudadano agrupados en Hoy / Esta semana, con «Marcar todo como leído». Flecha de regresar, sin barra inferior.
   - Acciones: aviso → C2.
 - **C2 Detalle del reporte:**
   - Muestra: secciones del detalle para 000097 en Resuelta, con la foto del reporte y la de la solución, y la solución registrada (descripción, Luis Ramírez y fecha). Pregunta «¿Se solucionó el problema?».
@@ -541,14 +556,14 @@ Cada pantalla es un tablero de 390 × 844 con su código y nombre en el título,
   - Muestra: título «El problema sigue», la solución anterior, el campo obligatorio «¿Qué sigue mal?» (10 a 500, con contador), «Puedes reabrir un reporte hasta 2 veces» y «Tu reporte pasará a Reabierta y el personal operativo verá tu motivo». Sin foto.
   - Acciones: Reabrir reporte → C2 en Reabierta; Cancelar → C2.
 - **C4 Sin reportes (pestaña):**
-  - Muestra: B1 vacío, con icono inbox, «Aún no tienes reportes» y «¿Viste un bache, una luminaria apagada o una fuga? Repórtalo con una foto y aquí verás su avance.».
+  - Muestra: B1 vacío, con icono assignment_turned_in, «Sin reportes registrados» y «Aquí podrás dar seguimiento detallado al avance y resolución de tus reportes ciudadanos.».
   - Acciones: Hacer un reporte → B2.
 
 ### D · Personal operativo
 
 - **D1 Mis asignadas (pestaña):**
   - Muestra: «Hola, Luis», resumen en texto (4 activas · 1 de prioridad alta · 1 reabierta), chips de estado y tarjetas con distancia, prioridad alta primero: 000131, 000097 (Reabierta), 000123 y 000118.
-  - Acciones: tarjeta → D2, o D4 si está Reabierta; Mapa → D5; Avisos → D6; perfil → A3.
+  - Acciones: tarjeta → D2, o D4 si está Reabierta; pestaña Mapa → D5; campana → D6; pestaña Perfil → A3.
 - **D2 Detalle de la incidencia:**
   - Muestra: secciones del detalle para 000131 en Asignada, con la línea de estados Asignada · En proceso · Resuelta y la descripción del reporte sin nombre del ciudadano.
   - Barra con una sola acción válida: en Asignada, «Iniciar atención» → diálogo «¿Iniciar atención?» → D2 en En proceso; en En proceso, «Registrar solución» → D3.
@@ -557,13 +572,16 @@ Cada pantalla es un tablero de 390 × 844 con su código y nombre en el título,
   - Acciones: Tomar foto → D3a; Enviar solución → D1.
 - **D3a Cámara de la solución:** la cámara oscura **sin guía de inclinación** ni restricción de ángulo, con la instrucción «Toma una foto del trabajo terminado». Tomar foto → D3 con la foto.
 - **D4 Reabierta: motivo:**
-  - Muestra: chips Reabierta y Prioridad alta («Reabierta por el ciudadano»), el motivo de la reapertura firmado por «Ciudadano» y la fecha, y la solución anterior.
-  - Acciones: Iniciar atención → D2 en En proceso.
+  - Muestra: título «Incidencia reabierta»; chips Reabierta y Prioridad alta («Reabierta por el ciudadano»); el motivo de la reapertura firmado por «Ciudadano» y la fecha; la solución anterior (título «Solución anterior»); las fotos y la ubicación con minimapa. Al reabrir, el ciudadano no agrega foto.
+  - Se abre desde la tarjeta Reabierta de D1 y desde el aviso «Incidencia reabierta».
+  - Acciones: Iniciar atención → diálogo «¿Iniciar atención?» → D2 en En proceso.
 - **D5 Mapa de asignadas (pestaña):**
-  - Muestra: mapa con puntos por color de prioridad y una ficha inferior del punto elegido (tipo, folio, prioridad, distancia).
-  - Acciones: Ver detalle → D2.
-- **D6 Avisos (pestaña):**
-  - Muestra: «Nueva incidencia asignada» e «Incidencia reabierta», con «Marcar todo como leído».
+  - Muestra: el mapa interactivo (sección Mapas) con las incidencias activas y «Tú estás aquí»; arriba, chips flotantes Todas · Alta · En proceso; a la derecha, los botones de centrar, acercar y alejar. Al elegir un pin se dibuja una línea punteada desde mi posición (en línea recta, no es una ruta de calles).
+  - Ficha inferior del punto elegido: píldora de estado, símbolo de prioridad con su texto, distancia («a 1.2 km», igual que en D1), tipo y «folio · dirección».
+  - Sin asignadas: estado vacío «No tienes incidencias asignadas». Si un filtro no tiene puntos, la píldora «Sin incidencias en este filtro».
+  - Acciones: Ver detalle → D2; en Asignada o Reabierta, también «Iniciar atención» con su diálogo; tocar el mapa cierra la ficha; centrar sin ubicación vuelve a pedir el GPS.
+- **D6 Avisos (desde la campana de D1 o D5):**
+  - Muestra: «Nueva incidencia asignada» e «Incidencia reabierta», con «Marcar todo como leído». Flecha de regresar, sin barra inferior.
   - Acciones: aviso → D2, o D4 si es reapertura.
 
 ### E · Administrador
@@ -572,11 +590,11 @@ Cada pantalla es un tablero de 390 × 844 con su código y nombre en el título,
   - Muestra: «Hola, Marta», el panel del admin con los datos de ejemplo y la campana.
   - Acciones: tarjeta → E4; Ver todas → E2; Catálogo de tipos → E10; campana → E7.
 - **E2 Incidencias (pestaña):**
-  - Muestra: buscador «Buscar por folio o tipo», filtros Estado · Tipo · Prioridad · Zona y tarjetas de varios estados.
+  - Muestra: buscador «Buscar por folio o tipo», filtros Estado · Tipo · Prioridad · Zona y tarjetas de varios estados. El filtro de zona dice «Zona: Todas» o, con una zona aplicada, «Zona: 5 km» con borde `#0B3C5D`.
   - Acciones: Zona → E3; tarjeta → E4.
 - **E3 Filtrar por zona:**
-  - Muestra: mapa con un círculo cuyo centro se mueve tocando el mapa, control de radio de 0.5 a 10 km y «8 incidencias dentro de la zona».
-  - Acciones: Aplicar zona → E2; Borrar zona → E2 sin zona.
+  - Muestra: barra con flecha y «Filtrar por zona», sin barra inferior. El mapa interactivo con las incidencias que cumplen los demás filtros de E2 y un círculo `#0B3C5D` (relleno al 12 %), con la píldora «Toca el mapa para mover el centro». Abajo, un panel blanco con «Radio» y su valor, un slider de 0.5 a 10 km en pasos de 0.5 (empieza en 5 km, en el centro del municipio) y «8 incidencias dentro de la zona».
+  - Acciones: Aplicar zona → E2 con la zona; Borrar zona (solo si ya había una) → E2 sin zona; flecha de regresar → E2 sin cambios.
 - **E4 Detalle con historial:**
   - Muestra: secciones del detalle para 000123 en En proceso, con el motivo de prioridad, el nombre del ciudadano (el admin sí lo ve) y el responsable Luis Ramírez.
   - Barra fija con una sola acción, según el estado: en Pendiente, «Asignar» → E5; en Asignada, En proceso o Reabierta, «Reasignar» → E6. En Resuelta o Cerrada no hay barra.
@@ -615,10 +633,10 @@ Cada pantalla es un tablero de 390 × 844 con su código y nombre en el título,
 
 ## 11. Recorridos completos
 
-- **Acceso:** A1 → B1, D1 o E1 según el rol. A1 → A2 → A1. Perfil (A3) → A3a, A3b o A3c → A3 o A1.
-- **Reporte:** B1 → B2 → B3 (B3b si el ángulo no es válido; B3c o B3d según el tipo; B3e si el teléfono no tiene acelerómetro) → B2 → B4 → B5 → C2. Sin permiso de cámara → B6. Sin GPS → B7.
-- **Asignación:** E1 o E2 → E4 → Asignar → E5 → E4. El operativo recibe «Nueva incidencia asignada» en D6.
-- **Atención:** D1 → D2 → Iniciar atención → Registrar solución → D3 → D3a → D3 → D1. El ciudadano recibe «Tu reporte fue resuelto» en C1.
+- **Acceso:** A1 → B1, D1 o E1 según el rol. A1 → A2 → A1. Pestaña Perfil (A3) → A3a, A3b o A3c → A3 o A1.
+- **Reporte:** B1 → B2 → B3 (B3b si el ángulo no es válido; B3c o B3d según el tipo; B3e si el teléfono no tiene acelerómetro) → B4 → B5 → C2. Sin permiso de cámara → B6. Sin GPS → B7. Sin internet al enviar → A4 en B4 → Reintentar.
+- **Asignación:** E1 o E2 (con E3 para filtrar por zona) → E4 → Asignar → E5 → E4. El operativo recibe «Nueva incidencia asignada» por push y en D6.
+- **Atención:** D1 → D2 → Iniciar atención → Registrar solución → D3 → D3a → D3 → D1. El ciudadano recibe «Tu reporte fue resuelto» por push y en C1.
 - **Cierre:** C1 o B1 → C2 → Confirmar resolución → Cerrada. O bien: El problema sigue → C3 → Reabierta. El operativo y el admin reciben «Incidencia reabierta» (D6 → D4, E7 → E4).
 - **Personal:** E8 → E9 → E8. E8 → E8a → E8.
 - **Catálogo:** E1 → E10 → E11 o E12 → E10. E12 → E12a → E10.

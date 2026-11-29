@@ -18,13 +18,16 @@ import 'mis_reportes/mis_reportes_screen.dart';
 import 'mis_reportes/mis_reportes_viewmodel.dart';
 import 'reabrir/reabrir_reporte_screen.dart';
 import 'reabrir/reabrir_reporte_viewmodel.dart';
+import '../perfil/perfil_screen.dart';
+import '../perfil/perfil_viewmodel.dart';
 
 /// Rutas del ciudadano. Solo quien trabaja este rol toca este archivo.
 List<RouteBase> rutasCiudadano() => [
   StatefulShellRoute.indexedStack(
     builder: (context, state, shell) => AvisosDelRol(
       rol: Rol.ciudadano,
-      construirShell: (hayNoLeidos) => CiudadanoShell(shell: shell, avisosNoLeidos: hayNoLeidos),
+      // El punto de avisos va en la campana (CampanaAvisos), no en la barra
+      construirShell: (_) => CiudadanoShell(shell: shell),
     ),
     branches: [
       StatefulShellBranch(
@@ -68,14 +71,22 @@ List<RouteBase> rutasCiudadano() => [
       StatefulShellBranch(
         routes: [
           GoRoute(
-            path: Rutas.avisosCiudadano,
+            path: Rutas.perfilCiudadano,
             builder: (context, state) => ChangeNotifierProvider(
-              create: (context) => AvisosViewModel(avisosRepository: context.read<AvisosRepository>())..cargar(),
-              child: const AvisosScreen(rol: Rol.ciudadano),
+              create: (context) => PerfilViewModel(authRepository: context.read<AuthRepository>())..cargar(),
+              child: const PerfilScreen(comoPestana: true),
             ),
           ),
         ],
       ),
     ],
+  ),
+  // La campana abre C1 encima de las pestañas, como E7 en el admin
+  GoRoute(
+    path: Rutas.avisosCiudadano,
+    builder: (context, state) => ChangeNotifierProvider(
+      create: (context) => AvisosViewModel(avisosRepository: context.read<AvisosRepository>())..cargar(),
+      child: const AvisosScreen(rol: Rol.ciudadano),
+    ),
   ),
 ];

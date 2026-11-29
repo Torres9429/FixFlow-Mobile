@@ -14,6 +14,8 @@ import '../../core/widgets/lista_incidencias.dart';
 import '../../core/widgets/saludo.dart';
 import '../../routing/rutas.dart';
 import 'mis_reportes_viewmodel.dart';
+import '../../../domain/entities/rol.dart';
+import '../../avisos/campana_avisos.dart';
 
 /// B1 Mis reportes, o C4 si el ciudadano todavía no tiene ninguno.
 class MisReportesScreen extends StatelessWidget {
@@ -33,12 +35,7 @@ class MisReportesScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: BarraPrincipal(
-        accion: BotonCircular(
-          key: const Key('abrir_perfil'),
-          icono: Icons.person_outline,
-          etiqueta: 'Perfil',
-          onPressed: () => context.push(Rutas.perfil),
-        ),
+        accion: const CampanaAvisos(rol: Rol.ciudadano),
       ),
       body: Consumer<MisReportesViewModel>(
         builder: (context, vm, _) => ListaIncidencias(

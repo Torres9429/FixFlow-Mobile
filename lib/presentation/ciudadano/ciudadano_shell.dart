@@ -5,12 +5,12 @@ import '../core/theme/app_colors.dart';
 import '../core/theme/app_theme.dart';
 import '../routing/rutas.dart';
 
-/// Estructura del ciudadano: Mis reportes · Reportar (botón naranja al centro) · Avisos.
+/// Estructura del ciudadano: Mis reportes · Reportar (botón naranja al centro) · Perfil.
+/// Los avisos se abren con la campana de B1, como en el admin.
 class CiudadanoShell extends StatelessWidget {
-  const CiudadanoShell({super.key, required this.shell, this.avisosNoLeidos = false});
+  const CiudadanoShell({super.key, required this.shell});
 
   final StatefulNavigationShell shell;
-  final bool avisosNoLeidos;
 
   static const _alturaBarra = AppTheme.alturaBarraInferior;
 
@@ -65,11 +65,10 @@ class CiudadanoShell extends StatelessWidget {
                         child: SizedBox(
                           height: _alturaBarra,
                           child: _Pestana(
-                            key: const Key('tab_avisos'),
-                            icono: Icons.notifications_outlined,
-                            texto: 'Avisos',
+                            key: const Key('tab_perfil'),
+                            icono: Icons.person_outline,
+                            texto: 'Perfil',
                             activa: shell.currentIndex == 1,
-                            conPunto: avisosNoLeidos,
                             onTap: () => _irA(1),
                           ),
                         ),
@@ -103,14 +102,12 @@ class _Pestana extends StatelessWidget {
     required this.texto,
     required this.activa,
     required this.onTap,
-    this.conPunto = false,
   });
 
   final IconData icono;
   final String texto;
   final bool activa;
   final VoidCallback onTap;
-  final bool conPunto;
 
   @override
   Widget build(BuildContext context) {
@@ -124,22 +121,7 @@ class _Pestana extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Icon(icono, size: _icono, color: color),
-                if (conPunto)
-                  Positioned(
-                    top: 0,
-                    right: 0,
-                    child: Container(
-                      width: 8,
-                      height: 8,
-                      decoration: const BoxDecoration(color: AppColors.accent, shape: BoxShape.circle),
-                    ),
-                  ),
-              ],
-            ),
+            Icon(icono, size: _icono, color: color),
             const SizedBox(height: _espacio),
             Text(
               texto,

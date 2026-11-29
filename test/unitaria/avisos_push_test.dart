@@ -74,7 +74,8 @@ void main() {
 
     test('Cada rol abre el detalle de su incidencia', () {
       expect(rutaDeAviso(Rol.ciudadano, 97, AccionAviso.reapertura), Rutas.detalleCiudadano(97));
-      expect(rutaDeAviso(Rol.operativo, 97, AccionAviso.reapertura), Rutas.detalleOperativo(97));
+      // El operativo ve la reapertura en D4 (HU-23)
+      expect(rutaDeAviso(Rol.operativo, 97, AccionAviso.reapertura), Rutas.reabiertaOperativo(97));
       expect(rutaDeAviso(Rol.admin, 97, AccionAviso.reapertura), Rutas.detalleAdmin(97));
     });
 

@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:fix_flow/core/config/app_config.dart';
 import 'package:fix_flow/core/result.dart';
 import 'package:fix_flow/data/datasources/local/session_storage.dart';
 import 'package:fix_flow/data/datasources/remote/auth_remote_datasource.dart';
@@ -11,6 +12,7 @@ import 'package:fix_flow/domain/errors/falla_red.dart';
 import 'package:fix_flow/domain/validators/campos_validators.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http_mock_adapter/http_mock_adapter.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 import '../mocks.dart';
 
@@ -153,6 +155,22 @@ void main() {
       expect(await repo.iniciarSesion('operativo@fixflow.mx', 'nueva2026'), isA<Ok<Object>>());
 
       await repo.cambiarPassword(actual: 'nueva2026', nueva: FakeAuthRemoteDataSource.passwordDemo);
+    });
+  });
+
+  group('HU-25: El perfil muestra la versión del APK', () {
+    test('cargarVersion toma la versión del pubspec que trae el APK instalado', () async {
+      PackageInfo.setMockInitialValues(
+        appName: 'FixFlow',
+        packageName: 'utez.edu.mx.fix_flow',
+        version: '1.1.0',
+        buildNumber: '2',
+        buildSignature: '',
+      );
+
+      await AppConfig.cargarVersion();
+
+      expect(AppConfig.version, '1.1.0');
     });
   });
 }

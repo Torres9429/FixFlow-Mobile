@@ -97,11 +97,14 @@ void main() {
       final modelo = vm();
       await modelo.enviar();
       expect(modelo.error, contains('Revisa tu internet'));
+      // B4 muestra A4 «Sin conexión» (RNF-08)
+      expect(modelo.sinConexion, isTrue);
 
       when(() => reportes.crear(any(), any())).thenAnswer((_) async => Result.ok(creado));
       await modelo.enviar();
 
       expect(modelo.creado, isNotNull);
+      expect(modelo.sinConexion, isFalse);
       verify(() => evidencia.subirFoto(any())).called(1);
     });
 
