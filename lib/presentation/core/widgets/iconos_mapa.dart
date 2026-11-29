@@ -4,9 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 import '../../../domain/entities/prioridad.dart';
-import '../../core/theme/app_colors.dart';
+import '../theme/app_colors.dart';
 
-/// Genera los íconos de marcadores para el mapa de asignadas (D5).
+/// Genera los íconos de los marcadores de [MapaIncidencias] (D5 y E3).
 ///
 /// Usa `Canvas` para dibujar pines numerados con el color de la prioridad y el
 /// indicador «Tú estás aquí», con respaldo síncrono mediante hue estándar.
@@ -30,8 +30,8 @@ class IconosMapa {
     required Prioridad prioridad,
     required int numero,
     required bool seleccionado,
-    String? distancia,
-  }) => _cache[_clave(prioridad, numero, seleccionado, distancia)];
+    String? etiqueta,
+  }) => _cache[_clave(prioridad, numero, seleccionado, etiqueta)];
 
   BitmapDescriptor? get miPosicionCacheado => _miPosicion;
 
@@ -39,9 +39,9 @@ class IconosMapa {
     required Prioridad prioridad,
     required int numero,
     required bool seleccionado,
-    String? distancia,
+    String? etiqueta,
   }) async {
-    final clave = _clave(prioridad, numero, seleccionado, distancia);
+    final clave = _clave(prioridad, numero, seleccionado, etiqueta);
     final existente = _cache[clave];
     if (existente != null) return existente;
 
@@ -49,7 +49,7 @@ class IconosMapa {
       color: colorPrioridad(prioridad),
       numero: numero,
       seleccionado: seleccionado,
-      distancia: distancia,
+      etiqueta: etiqueta,
     );
     _cache[clave] = icono;
     return icono;
@@ -63,20 +63,20 @@ class IconosMapa {
     return icono;
   }
 
-  static String _clave(Prioridad p, int numero, bool seleccionado, String? distancia) =>
-      '${p.name}_${numero}_${seleccionado}_${distancia ?? ''}';
+  static String _clave(Prioridad p, int numero, bool seleccionado, String? etiqueta) =>
+      '${p.name}_${numero}_${seleccionado}_${etiqueta ?? ''}';
 
   Future<BitmapDescriptor> _dibujarPin({
     required Color color,
     required int numero,
     required bool seleccionado,
-    String? distancia,
+    String? etiqueta,
   }) async {
     const escala = 2.5;
-    final etiqueta = seleccionado && distancia != null ? '$numero · $distancia' : '$numero';
+    final textoPill = seleccionado && etiqueta != null ? '$numero · $etiqueta' : '$numero';
     final painterEtiqueta = TextPainter(
       text: TextSpan(
-        text: etiqueta,
+        text: textoPill,
         style: TextStyle(
           fontSize: 11.5,
           fontWeight: FontWeight.w700,
@@ -102,7 +102,7 @@ class IconosMapa {
 
     final centroX = anchoLogico / 2;
 
-    // Píldora superior con el número (y distancia cuando está seleccionado)
+    // Píldora superior con el número (y la etiqueta cuando está seleccionado)
     final rectPill = RRect.fromRectAndRadius(
       Rect.fromCenter(center: Offset(centroX, padding + altoPill / 2), width: anchoPill, height: altoPill),
       const Radius.circular(999),

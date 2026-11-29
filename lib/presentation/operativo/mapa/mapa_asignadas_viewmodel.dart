@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../../../core/result.dart';
@@ -69,28 +71,32 @@ class MapaAsignadasViewModel extends ChangeNotifier with NotificadorSeguro {
     return _direcciones[item.id];
   }
 
-  /// Distancia formateada («a 850 m» o «a 1.2 km»), o `null` si no hay GPS.
+  /// «a 1.2 km», igual que en D1, o `null` si no hay GPS.
   String? distancia(IncidenciaResumen i) {
     final corto = distanciaCorta(i);
     return corto == null ? null : 'a $corto';
   }
 
-  /// Distancia sin prefijo («850 m» o «1.2 km») para la etiqueta del pin elegido.
+  /// Distancia sin prefijo («1.2 km») para la etiqueta del pin elegido.
   String? distanciaCorta(IncidenciaResumen i) {
     final pos = posicion;
     if (pos == null) return null;
-    final km = pos.distanciaKm(Coordenada(i.latitud, i.longitud));
-    if (km < 1) return '${(km * 1000).round()} m';
-    return '${km.toStringAsFixed(1)} km';
+    return '${pos.distanciaKm(Coordenada(i.latitud, i.longitud)).toStringAsFixed(1)} km';
   }
 
   Future<void> iniciar() async {
     // El GPS no bloquea la carga del mapa: la distancia y «Tú estás aquí» aparecen al llegar.
-    _ubicacionRepository.posicionActual().then((p) {
-      posicion = p;
-      notifyListeners();
-    });
+    unawaited(actualizarPosicion());
     await cargar();
+  }
+
+  /// Pide el GPS (permiso y encender la ubicación si hace falta). Si no se obtiene,
+  /// conserva la posición que ya había.
+  Future<void> actualizarPosicion() async {
+    final nueva = await _ubicacionRepository.posicionActual();
+    if (nueva == null) return;
+    posicion = nueva;
+    notifyListeners();
   }
 
   Future<void> cargar() async {
