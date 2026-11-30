@@ -192,8 +192,8 @@ class _AvisoAsignacion extends StatelessWidget {
         Expanded(
           child: Text(
             esReasignacion
-                ? 'Se notificará automáticamente al nuevo personal operativo (RN-18).'
-                : 'Se notificará automáticamente al personal operativo y al ciudadano solicitante (RN-18).',
+                ? 'Se notificará automáticamente al nuevo personal operativo.'
+                : 'Se notificará automáticamente al personal operativo y al ciudadano solicitante.',
             style: Theme.of(context).textTheme.bodyLarge?.copyWith(
               color: AppColors.textSecondary,
             ),
