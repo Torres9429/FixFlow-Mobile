@@ -19,6 +19,7 @@ import '../../core/widgets/lista_incidencias.dart';
 import '../../routing/rutas.dart';
 import '../zona/filtro_zona_viewmodel.dart';
 import 'incidencias_admin_viewmodel.dart';
+import '../../../domain/entities/rol.dart';
 
 /// E2 Incidencias del municipio (HU-17).
 class IncidenciasAdminScreen extends StatelessWidget {
@@ -39,7 +40,7 @@ class IncidenciasAdminScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: BarraPrincipal(
-        accion: const CampanaAvisos(),
+        accion: const CampanaAvisos(rol: Rol.admin),
       ),
       body: Consumer<IncidenciasAdminViewModel>(
         builder: (context, vm, _) => ListaIncidencias(

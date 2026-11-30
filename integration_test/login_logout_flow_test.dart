@@ -21,9 +21,9 @@ void main() {
 
   // Cuenta demo del back simulado → estructura de su rol y cómo se llega al perfil
   final flujos = {
-    'ciudadano@fixflow.mx': (CiudadanoShell, find.byKey(const Key('abrir_perfil'))),
-    'operativo@fixflow.mx': (OperativoShell, find.byKey(const Key('abrir_perfil'))),
-    // El admin tiene el perfil como pestaña
+    // Los tres roles tienen el perfil como pestaña; los avisos van en la campana
+    'ciudadano@fixflow.mx': (CiudadanoShell, find.byKey(const Key('tab_perfil'))),
+    'operativo@fixflow.mx': (OperativoShell, find.text('Perfil')),
     'admin@fixflow.mx': (AdminShell, find.text('Perfil')),
   };
 

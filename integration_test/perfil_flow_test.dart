@@ -29,7 +29,8 @@ void main() {
       await tester.pumpAndSettle();
       await entrar(FakeAuthRemoteDataSource.passwordDemo);
 
-      await tester.tap(find.byKey(const Key('abrir_perfil')));
+      // El perfil del ciudadano es la tercera pestaña
+      await tester.tap(find.byKey(const Key('tab_perfil')));
       await tester.pumpAndSettle();
       expect(find.byType(PerfilScreen), findsOneWidget);
       expect(find.text('Ana López Ruiz'), findsOneWidget);

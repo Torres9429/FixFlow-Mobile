@@ -40,20 +40,37 @@ class SolucionDetalle extends StatelessWidget {
   }
 }
 
-/// Por qué el ciudadano reabrió la incidencia (RN-14). Se reutiliza en D4.
+/// Por qué el ciudadano reabrió la incidencia (RN-14). En D4 va firmado con [firma] y [fecha].
 class ReaperturaDetalle extends StatelessWidget {
-  const ReaperturaDetalle({super.key, required this.motivo, required this.veces});
+  const ReaperturaDetalle({super.key, required this.motivo, required this.veces, this.firma, this.fecha});
 
   final String motivo;
   final int veces;
 
+  /// Quién la reabrió; para el operativo, «Ciudadano» (RNF-04).
+  final String? firma;
+  final DateTime? fecha;
+
   @override
   Widget build(BuildContext context) {
+    final meta = [?firma, if (fecha != null) formatearFechaCorta(fecha!)].join(' · ');
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         TituloSeccion('Motivo de la reapertura', dato: veces == 1 ? '1 reapertura' : '$veces reaperturas'),
-        BloqueSeccion(child: Text(motivo, style: estiloCuerpo(context))),
+        BloqueSeccion(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(motivo, key: const Key('reapertura_motivo'), style: estiloCuerpo(context)),
+              if (meta.isNotEmpty) ...[
+                const SizedBox(height: 6),
+                Text(meta, key: const Key('reapertura_firma'), style: estiloMeta(context)),
+              ],
+            ],
+          ),
+        ),
       ],
     );
   }

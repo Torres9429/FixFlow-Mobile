@@ -9,6 +9,7 @@ import 'firebase_options.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await AppConfig.cargarVersion();
   Bitacora.info('arranque', 'FixFlow ${AppConfig.version} · ambiente=${AppConfig.env} · mock=${AppConfig.usarMocks}');
   final dependencias = crearDependencias(conPush: await _iniciarFirebase());
   runApp(

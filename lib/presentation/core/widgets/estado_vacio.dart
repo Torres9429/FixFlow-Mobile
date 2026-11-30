@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../mensajes.dart';
 import '../theme/app_colors.dart';
 
 /// Pantalla de estado (C4, sin conexión, sin resultados): icono en un círculo, título, texto y una acción opcional.
@@ -14,9 +15,17 @@ class EstadoVacio extends StatelessWidget {
   });
 
   /// Una consulta falló: el [mensaje] viene de `mensajePara` y el botón reintenta.
+  /// Si la falla fue no tener internet, se ve como A4 «Sin conexión» (design.md).
   const EstadoVacio.error({super.key, required this.mensaje, required VoidCallback onReintentar})
-    : icono = Icons.cloud_off_outlined,
-      titulo = 'No se pudo cargar',
+    : icono = mensaje == mensajeSinConexion ? Icons.wifi_off : Icons.cloud_off_outlined,
+      titulo = mensaje == mensajeSinConexion ? 'Sin conexión' : 'No se pudo cargar',
+      accion = 'Reintentar',
+      onAccion = onReintentar;
+
+  /// A4 Sin conexión (RNF-08): icono wifi_off, «Sin conexión» y reintentar.
+  const EstadoVacio.sinConexion({super.key, this.mensaje = mensajeSinConexion, required VoidCallback onReintentar})
+    : icono = Icons.wifi_off,
+      titulo = 'Sin conexión',
       accion = 'Reintentar',
       onAccion = onReintentar;
 

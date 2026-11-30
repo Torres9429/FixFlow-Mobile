@@ -15,6 +15,8 @@ import '../../core/widgets/saludo.dart';
 import '../../routing/rutas.dart';
 import '../confirmar_inicio_atencion.dart';
 import 'asignadas_viewmodel.dart';
+import '../../../domain/entities/rol.dart';
+import '../../avisos/campana_avisos.dart';
 
 /// D1 Mis asignadas.
 class AsignadasScreen extends StatelessWidget {
@@ -32,12 +34,7 @@ class AsignadasScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: BarraPrincipal(
-        accion: BotonCircular(
-          key: const Key('abrir_perfil'),
-          icono: Icons.person_outline,
-          etiqueta: 'Perfil',
-          onPressed: () => context.push(Rutas.perfil),
-        ),
+        accion: const CampanaAvisos(rol: Rol.operativo),
       ),
       body: Consumer<AsignadasViewModel>(
         builder: (context, vm, _) => ListaIncidencias(
@@ -108,7 +105,10 @@ class AsignadasScreen extends StatelessWidget {
                   )
                 : null,
             onTap: () async {
-              await context.push(Rutas.detalleOperativo(i.id));
+              // Reabierta → D4 con el motivo del ciudadano; las demás → D2 (design.md, D1)
+              await context.push(
+                i.estado == EstadoIncidencia.reabierta ? Rutas.reabiertaOperativo(i.id) : Rutas.detalleOperativo(i.id),
+              );
               if (context.mounted) await vm.cargar();
             },
           );

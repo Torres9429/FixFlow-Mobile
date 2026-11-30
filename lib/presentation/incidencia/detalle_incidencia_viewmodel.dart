@@ -142,6 +142,10 @@ class DetalleIncidenciaViewModel extends ChangeNotifier with NotificadorSeguro {
 
   bool get hayMas => !verTodo && _historial.length > maxSinRecortar;
 
+  /// La reapertura más reciente (D4): quién la pidió («Ciudadano» para el operativo) y cuándo.
+  EventoHistorial? get ultimaReapertura =>
+      _historial.where((e) => e.accion == AccionHistorial.reapertura).firstOrNull;
+
   /// Del más reciente al más antiguo, recortados si no se pidió «Ver todo».
   List<EventoHistorial> get eventosVisibles =>
       hayMas ? _historial.take(recortados).toList() : _historial;

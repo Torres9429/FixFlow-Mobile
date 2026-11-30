@@ -12,6 +12,7 @@ import '../../core/widgets/estado_vacio.dart';
 import '../../core/widgets/hoja_confirmacion.dart';
 import '../../routing/rutas.dart';
 import 'personal_viewmodel.dart';
+import '../../../domain/entities/rol.dart';
 
 class PersonalScreen extends StatelessWidget {
   const PersonalScreen({super.key});
@@ -19,7 +20,7 @@ class PersonalScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: BarraPrincipal(
-      accion: const CampanaAvisos(),
+      accion: const CampanaAvisos(rol: Rol.admin),
     ),
     body: Consumer<PersonalViewModel>(
       builder: (context, vm, _) => RefreshIndicator(

@@ -18,6 +18,7 @@ import '../../core/widgets/lista_incidencias.dart';
 import '../../core/widgets/saludo.dart';
 import '../../routing/rutas.dart';
 import 'panel_viewmodel.dart';
+import '../../../domain/entities/rol.dart';
 
 /// E1 Panel (pestaña Inicio del admin).
 class PanelScreen extends StatelessWidget {
@@ -27,7 +28,7 @@ class PanelScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: BarraPrincipal(
-        accion: const CampanaAvisos(),
+        accion: const CampanaAvisos(rol: Rol.admin),
       ),
       body: Consumer<PanelViewModel>(
         builder: (context, vm, _) => ListaIncidencias(

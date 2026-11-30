@@ -35,6 +35,9 @@ class RevisionReporteViewModel extends ChangeNotifier with NotificadorSeguro {
   /// El back rechazó la evidencia (422): hay que volver a capturar, reintentar no sirve.
   bool pideRepetir = false;
 
+  /// El envío falló por no tener internet: la pantalla muestra A4 y el reintento conserva todo (RNF-08).
+  bool sinConexion = false;
+
   /// Listo cuando el back creó el reporte; la pantalla navega a B5.
   ReporteCreado? creado;
 
@@ -57,6 +60,7 @@ class RevisionReporteViewModel extends ChangeNotifier with NotificadorSeguro {
     if (problema != null || ocupado) return;
     error = null;
     pideRepetir = false;
+    sinConexion = false;
 
     var fotoUrl = _fotoUrl;
     if (fotoUrl == null) {
@@ -82,6 +86,7 @@ class RevisionReporteViewModel extends ChangeNotifier with NotificadorSeguro {
   void _fallo(Object falla) {
     error = mensajePara(falla);
     pideRepetir = falla is EvidenciaInvalida;
+    sinConexion = falla is SinConexion;
     paso = PasoEnvio.listo;
     notifyListeners();
   }

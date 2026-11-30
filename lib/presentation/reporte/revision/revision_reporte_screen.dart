@@ -162,7 +162,10 @@ class _BarraEnvio extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (aviso != null) ...[
+        if (vm.sinConexion && problema == null) ...[
+          const _AvisoSinConexion(),
+          const SizedBox(height: 12),
+        ] else if (aviso != null) ...[
           Text(
             aviso,
             key: const Key('reporte_aviso'),
@@ -188,6 +191,44 @@ class _BarraEnvio extends StatelessWidget {
             },
           ),
       ],
+    );
+  }
+}
+
+/// A4 Sin conexión dentro de B4: la foto y los datos siguen aquí y «Reintentar» los envía (RNF-08).
+class _AvisoSinConexion extends StatelessWidget {
+  const _AvisoSinConexion();
+
+  @override
+  Widget build(BuildContext context) {
+    final texto = Theme.of(context).textTheme;
+    return Container(
+      key: const Key('reporte_sin_conexion'),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceMuted,
+        borderRadius: BorderRadius.circular(AppTheme.radius),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(Icons.wifi_off, size: 22, color: AppColors.primary),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Sin conexión', style: texto.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                const SizedBox(height: 2),
+                Text(
+                  'No pudimos comunicarnos con FixFlow. Revisa tu internet; lo que capturaste no se perdió.',
+                  style: texto.bodySmall?.copyWith(fontSize: 13, height: 18 / 13, color: AppColors.textSecondary),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

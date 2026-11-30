@@ -17,6 +17,8 @@ import '../../core/widgets/prioridad_simbolo.dart';
 import '../../routing/rutas.dart';
 import '../confirmar_inicio_atencion.dart';
 import 'mapa_asignadas_viewmodel.dart';
+import '../../../domain/entities/rol.dart';
+import '../../avisos/campana_avisos.dart';
 
 /// D5 Mapa de asignadas (HU-14): muestra incidencias asignadas con el color de
 /// su prioridad, distancia desde el operativo y ficha rápida al tocar un punto.
@@ -77,12 +79,7 @@ class _MapaAsignadasScreenState extends State<MapaAsignadasScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: BarraPrincipal(
-        accion: BotonCircular(
-          key: const Key('abrir_perfil'),
-          icono: Icons.person_outline,
-          etiqueta: 'Perfil',
-          onPressed: () => context.push(Rutas.perfil),
-        ),
+        accion: const CampanaAvisos(rol: Rol.operativo),
       ),
       body: Consumer<MapaAsignadasViewModel>(
         builder: (context, vm, _) => switch (vm.estado) {
