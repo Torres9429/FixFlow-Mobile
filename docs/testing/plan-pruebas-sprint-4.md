@@ -39,13 +39,11 @@ Como administrador municipal quiero filtrar las incidencias para localizar rápi
 
 | Historia de Usuario | ¿Qué comprueba? | Tipo | Criterio de Aprobación | Tests |
 | --- | --- | --- | --- | ---: |
-| HU-18 | Filtros de estado, tipo, prioridad y texto, individualmente y combinados | Unitaria / Interfaz | Cada filtro se envía en la consulta; la combinación se conserva al paginar y al volver desde E3 | 3 (2 unitarios, 1 interfaz) |
-| HU-18 | Paginación y error del listado E2 | Unitaria | Se carga la primera página, las siguientes se agregan y la pérdida de conexión se presenta como error controlado | 3 |
-| HU-18 | Aplicación y limpieza del filtro de zona en E2/E3 | Unitaria / Interfaz | Se conserva el centro/radio y los filtros activos al aplicar zona; borrar zona vuelve a E2 sin ella | 2 |
-| HU-18 | Geometría, centro, radio y parámetros enviados al backend | Unitaria | Se incluyen puntos dentro del círculo, se excluyen los externos y se envían `lat`, `lng` y `radioKm` | 3 |
-| HU-18 | Mover el centro, cambiar radio y actualizar el conteo | Interfaz | E3 dibuja la zona, permite mover el centro y cambiar radio; el conteo corresponde a incidencias dentro del círculo | 2 |
+| HU-18 | Filtros y presentación del listado E2 | Unitaria / Interfaz | Se envían filtros individuales y combinados; el listado municipal se presenta correctamente | 2 unitarios; 1 interfaz |
+| HU-18 | Carga, paginación y error del listado E2 | Unitaria | Se carga la primera página, se agregan las siguientes y la pérdida de conexión se presenta como error controlado | 3 |
+| HU-18 | Zona en E2/E3: geometría, conteo, radio, parámetros, aplicación y limpieza | Unitaria / Interfaz | Se cuentan las incidencias dentro del círculo, se envían `lat`, `lng` y `radioKm`, se conservan filtros al aplicar y borrar la zona devuelve a E2 | 5 unitarios; 3 interfaz |
 | HU-18 | Selección de una incidencia encontrada por zona | Dispositivo real | El Administrador aplica zona, encuentra el reporte de prueba y abre su detalle | Manual |
-| | | | **Total automatizado relacionado** | **13** |
+| | | | **Total automatizado relacionado** | **14** |
 
 Pruebas: `test/unitaria/incidencias_admin_viewmodel_test.dart`, `test/interfaz/incidencias_admin_screen_test.dart`, `test/unitaria/filtro_zona_test.dart` y `test/interfaz/filtro_zona_screen_test.dart`.
 
@@ -58,11 +56,11 @@ Como administrador municipal quiero identificar las incidencias con mayor priori
 | HU-20 | Consulta de incidencias de prioridad alta pendientes | Unitaria | La petición solicita prioridad `ALTA` y estado `PENDIENTE`, y limita los resultados mostrados | 1 |
 | HU-20 | Error de red al cargar el panel | Unitaria | Se presenta un error de conexión sin mostrar cifras como si la carga hubiera sido exitosa | 1 |
 | HU-20 | Sin incidencias prioritarias | Interfaz | Se muestra el estado vacío cuando la consulta no devuelve incidencias de prioridad alta pendientes | 1 |
-| HU-20 | Visualización de prioridad, motivo, detalle, ubicación y evidencia | Interfaz / integración en dispositivo | El Administrador puede consultar el motivo y abrir el reporte para ver ubicación y evidencia | 2 nuevas de interfaz; 1 integración con datos mock |
+| HU-20 | Visualización de prioridad, motivo, detalle, ubicación y evidencia | Interfaz / Integración | El Administrador puede consultar el motivo y abrir el reporte para ver ubicación y evidencia | 2 interfaz; 1 integración |
 | HU-20 | Aparición y retiro del reporte prioritario durante el ciclo | Dispositivo real | Aparece mientras está pendiente; deja de mostrarse después de asignarlo/cambiar estado | Manual |
-| | | | **Total automatizado relacionado** | **7 (2 unitarios + 4 de interfaz + 1 integración en dispositivo con mock)** |
+| | | | **Total automatizado relacionado** | **6** |
 
-Pruebas: `test/unitaria/homes_test.dart`, `test/interfaz/panel_screen_test.dart`, `test/interfaz/detalle_incidencia_screen_test.dart` e `integration_test/hu20_panel_admin_flow_test.dart`.
+Pruebas: `test/unitaria/homes_test.dart`, `test/interfaz/panel_screen_test.dart`, `test/interfaz/detalle_incidencia_screen_test.dart` e `integration_test/panel_admin_flow_test.dart`.
 
 ## HU-23 — REABRIR UNA INCIDENCIA NO RESUELTA
 
@@ -86,13 +84,14 @@ Pruebas: `test/unitaria/reabrir_reporte_test.dart`, `test/interfaz/reabrir_repor
 
 | Historia de Usuario / Tarjeta | ¿Qué comprueba? | Tipo | Criterio de Aprobación | Tests |
 | --- | --- | --- | --- | ---: |
-| HU-14 / #75 / #74 | Carga de asignadas, páginas, conteos por filtro y distancias | Unitaria | El mapa representa todas las asignadas con coordenadas; filtros Alta/En proceso y selección se reflejan correctamente | 6 |
+| HU-14 / #75 / #74 | Carga de asignadas, páginas, conteos por filtro y distancias | Unitaria | El mapa representa todas las asignadas con coordenadas; filtros Alta/En proceso y selección se reflejan correctamente | 5 |
 | HU-14 / #75 / #74 | Pines por prioridad, posición actual, selección, ficha y navegación a D2 | Interfaz | Al tocar un pin se muestra folio/tipo/prioridad/distancia; Ver detalle abre la incidencia correcta | 5 |
 | HU-14 / #75 / #74 | Iniciar atención desde la ficha del mapa, lista vacía y error con reintento | Interfaz | Se solicita confirmación, se ejecuta una sola vez, y los estados vacíos/de error tienen respuesta apropiada | Incluidos en los 5 de interfaz |
+| HU-14 / #75 / #74 | Widget compartido `MapaIncidencias` | Interfaz | Verifica pines, marcador de posición, selección, posición y círculos en D5/E3 | 5 |
 | HU-14 / #75 / #74 | Recuperar GPS al centrar y preservar última ubicación válida | Unitaria / dispositivo real | Sin GPS inicial se puede reintentar; en teléfono se valida permiso/ubicación real y centrado | 1 unitario + manual |
-| HU-14 / #75 / #76 | Minimapa en B4, C2, D2 y E4 | Interfaz | El minimapa mide 160 px, tiene marcador en las coordenadas del reporte y no admite gestos; las cuatro pantallas lo muestran donde corresponde | 1 widget + 4 pruebas de pantalla relacionadas |
+| HU-14 / #75 / #76 | Minimapa en B4, C2, D2 y E4 | Interfaz | El minimapa mide 160 px, tiene marcador en las coordenadas del reporte y no admite gestos; las cuatro pantallas lo muestran donde corresponde | 1 widget + 3 pruebas de pantalla relacionadas |
 | HU-14 / #75 / #74 / #76 | Mapa de Google, tiles, controles y ubicación física | Dispositivo real | En el dispositivo se carga el mapa real; marcador, centro, controles y coordenadas corresponden a la incidencia | Manual |
-| | | | **Total automatizado relacionado en la rama** | **22** |
+| | | | **Total automatizado relacionado en la rama** | **20** |
 
 Pruebas: `test/unitaria/mapa_asignadas_viewmodel_test.dart`, `test/interfaz/mapa_asignadas_screen_test.dart`, `test/interfaz/mapa_incidencias_test.dart`, `test/interfaz/mini_mapa_test.dart`, `test/interfaz/detalle_incidencia_screen_test.dart` y `test/interfaz/revision_reporte_screen_test.dart`. Los tests de detalle se comparten con HU-11/HU-13; no sumar dos veces.
 
@@ -105,15 +104,15 @@ Pruebas: `test/unitaria/mapa_asignadas_viewmodel_test.dart`, `test/interfaz/mapa
 | Bloque / HU | Tests automatizados existentes relacionados |
 | --- | ---: |
 | HU-12 — Recibir notificaciones | 12 |
-| HU-13 — Confirmar resolución | 5 |
+| HU-13 — Confirmar resolución | 6 |
 | HU-18 — Filtrar incidencias / zona | 14 |
-| HU-20 — Consultar incidencias prioritarias y panel | 7 |
-| HU-23 — Reabrir una incidencia | 15 (2 se comparten con HU-13) |
-| HU-14 — Mapas de asignadas y minimapas (#74 / #76) | 21 |
+| HU-20 — Consultar incidencias prioritarias y panel | 6 |
+| HU-23 — Reabrir una incidencia | 15 (1 se comparte con HU-13) |
+| HU-14 — Mapas de asignadas y minimapas (#74 / #76) | 20 |
 | **Ejecución dirigida de suites Sprint 4 (anterior)** | **70 pasaron; validación focalizada posterior HU-18/HU-20: 19 pasaron** |
 | **Suite completa `flutter test`** | **243 pasaron** |
 
-Los conteos por HU describen pruebas relacionadas y tienen solapamientos: detalle, notificaciones y mapas reutilizan widgets/casos entre historias. No sumarlos como si fueran casos exclusivos. El 29 de noviembre de 2026, la ejecución dirigida terminó con **70 pruebas aprobadas** y la suite completa `flutter test` terminó con **237 aprobadas**, ambas con `All tests passed!`. El 30 de noviembre pasaron **19 pruebas focalizadas** de HU-18/HU-20, la suite completa `flutter test` terminó con **243 aprobadas** (`All tests passed!`). La verificación del ciclo con backend real debe registrar resultado y evidencia. El recorrido integrado de los tres roles no forma parte de este documento.
+Los conteos por HU describen pruebas relacionadas y tienen solapamientos: detalle, notificaciones y mapas reutilizan widgets/casos entre historias. No sumarlos como si fueran casos exclusivos. El 29 de noviembre de 2026, la ejecución dirigida terminó con **70 pruebas aprobadas** y la suite completa `flutter test` terminó con **237 aprobadas**, ambas con `All tests passed!`. El 30 de noviembre pasaron **19 pruebas focalizadas** de HU-18/HU-20; la ejecución actual de `flutter test` terminó con **243 aprobadas** (`All tests passed!`). Este conteo de `flutter test` no incluye los tests de `integration_test`, que se ejecutan por separado. La verificación del ciclo con backend real debe registrar resultado y evidencia. El recorrido integrado de los tres roles no forma parte de este documento.
 
 ## Correspondencia con tarjetas del tablero
 
