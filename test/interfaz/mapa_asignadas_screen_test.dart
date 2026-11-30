@@ -73,6 +73,11 @@ void main() {
     });
   }
 
+  /// El GoogleMap que dibuja el widget compartido MapaIncidencias dentro de D5.
+  GoogleMap mapaGoogle(WidgetTester tester) => tester.widget<GoogleMap>(
+    find.descendant(of: find.byKey(const Key('mapa_asignadas')), matching: find.byType(GoogleMap)),
+  );
+
   Widget montarConRutasOperativo() {
     final router = GoRouter(
       initialLocation: Rutas.mapaOperativo,
@@ -108,7 +113,7 @@ void main() {
       expect(find.text('Alta (2)'), findsOneWidget);
       expect(find.text('En proceso (1)'), findsOneWidget);
 
-      final mapa = tester.widget<GoogleMap>(find.byKey(const Key('mapa_asignadas_google')));
+      final mapa = mapaGoogle(tester);
       // 4 incidencias + 1 marcador de posición actual
       expect(mapa.markers, hasLength(5));
 
@@ -121,7 +126,7 @@ void main() {
       await tester.tap(find.byKey(const Key('mapa_filtro_alta')));
       await tester.pumpAndSettle();
 
-      final mapaFiltrado = tester.widget<GoogleMap>(find.byKey(const Key('mapa_asignadas_google')));
+      final mapaFiltrado = mapaGoogle(tester);
       expect(mapaFiltrado.markers, hasLength(3));
     });
 
@@ -145,7 +150,7 @@ void main() {
 
       expect(find.byKey(const Key('mapa_ficha_incidencia')), findsNothing);
 
-      final mapa = tester.widget<GoogleMap>(find.byKey(const Key('mapa_asignadas_google')));
+      final mapa = mapaGoogle(tester);
       final marcador = mapa.markers.firstWhere((m) => m.markerId.value == 'incidencia_${DatosDemo.bache131.id}');
       marcador.onTap!();
       await tester.pumpAndSettle();
@@ -158,7 +163,7 @@ void main() {
       expect(find.byKey(const Key('mapa_ficha_distancia')), findsOneWidget);
 
       // Dibuja línea punteada entre operativo y punto elegido
-      final mapaConRuta = tester.widget<GoogleMap>(find.byKey(const Key('mapa_asignadas_google')));
+      final mapaConRuta = mapaGoogle(tester);
       expect(mapaConRuta.polylines, hasLength(1));
 
       // «Ver detalle» abre la ficha completa D2 y regresar vuelve al mapa
@@ -180,7 +185,7 @@ void main() {
       await tester.pumpWidget(montarConRutasOperativo());
       await tester.pumpAndSettle();
 
-      final mapa = tester.widget<GoogleMap>(find.byKey(const Key('mapa_asignadas_google')));
+      final mapa = mapaGoogle(tester);
       final marcador = mapa.markers.firstWhere((m) => m.markerId.value == 'incidencia_${DatosDemo.bache131.id}');
       marcador.onTap!();
       await tester.pumpAndSettle();

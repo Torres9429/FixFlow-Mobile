@@ -20,6 +20,7 @@ abstract final class Rutas {
   static const incidenciasAdmin = '/admin/incidencias'; // E2
   static const perfilAdmin = '/admin/perfil'; // A3 como pestaña
   static const avisosAdmin = '/admin/avisos'; // E7
+  static const zonaAdmin = '/admin/zona'; // E3, desde E2 con sus filtros en `extra`
 
   // Catálogo de tipos: se abre desde E1, encima de las pestañas
   static const catalogoTipos = '/admin/tipos'; // E10

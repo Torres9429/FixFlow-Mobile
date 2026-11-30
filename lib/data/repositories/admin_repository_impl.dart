@@ -7,6 +7,7 @@ import '../../domain/entities/indicadores.dart';
 import '../../domain/entities/operativo.dart';
 import '../../domain/entities/pagina.dart';
 import '../../domain/entities/prioridad.dart';
+import '../../domain/entities/zona.dart';
 import '../../domain/repositories/admin_repository.dart';
 import '../datasources/remote/traducir_error.dart';
 import '../models/incidencia_resumen_model.dart';
@@ -35,6 +36,7 @@ class AdminRepositoryImpl implements AdminRepository {
     Prioridad? prioridad,
     String? tipoId,
     String? q,
+    Zona? zona,
     int pagina = 0,
     int tamano = 20,
   }) async {
@@ -50,6 +52,10 @@ class AdminRepositoryImpl implements AdminRepository {
               : IncidenciaResumenModel.codigoPrioridad(prioridad)),
           'tipoId': ?(tipoId == null || tipoId.isEmpty ? null : tipoId),
           'q': ?(q == null || q.trim().isEmpty ? null : q.trim()),
+          // Zona = círculo (HU-18): el back pide los tres juntos
+          'lat': ?zona?.centro.latitud,
+          'lng': ?zona?.centro.longitud,
+          'radioKm': ?zona?.radioKm,
           'page': pagina,
           'size': tamano,
         },

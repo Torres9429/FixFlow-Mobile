@@ -32,7 +32,7 @@ void main() {
   });
 
   group('HU-14 / D5: MapaAsignadasViewModel', () {
-    test('Carga asignadas, totales por filtro y calcula distancia en metros y kilómetros', () async {
+    test('Carga asignadas, totales por filtro y calcula distancia en km como D1', () async {
       final vm = MapaAsignadasViewModel(
         operativoRepository: FakeOperativoRepository(),
         ubicacionRepository: FakeUbicacionRepository(),
@@ -46,9 +46,9 @@ void main() {
       expect(vm.totalAlta, 2);
       expect(vm.totalEnProceso, 1);
       expect(vm.posicion, isNotNull);
-      // bache131 está a ~370 m del centro fake de Cuernavaca
-      expect(vm.distancia(DatosDemo.bache131), matches(RegExp(r'^a \d+ m$')));
-      // luminaria118 está a > 1 km del centro fake de Cuernavaca
+      // Mismo formato que D1 aunque esté a menos de 1 km: bache131 a ~370 m → «a 0.4 km»
+      expect(vm.distancia(DatosDemo.bache131), 'a 0.4 km');
+      expect(vm.distanciaCorta(DatosDemo.bache131), '0.4 km');
       expect(vm.distancia(DatosDemo.luminaria118), matches(RegExp(r'^a \d+\.\d km$')));
     });
 
@@ -113,6 +113,33 @@ void main() {
       final res = await vm.iniciarAtencion(DatosDemo.bache131.id);
       expect(res, isA<Ok<void>>());
       expect(vm.totalEnProceso, 2);
+    });
+
+    test('Si el GPS no respondió al abrir, se puede volver a pedir y no se pierde la posición', () async {
+      final respuestas = <Coordenada?>[null, const Coordenada(18.922, -99.234), null];
+      when(() => mockUbicacion.posicionActual()).thenAnswer((_) async => respuestas.removeAt(0));
+      when(() => mockOperativo.asignadas(pagina: 0)).thenAnswer(
+        (_) async => Result.ok(Pagina(contenido: [DatosDemo.bache131], numero: 0, totalPaginas: 1)),
+      );
+      final vm = MapaAsignadasViewModel(
+        operativoRepository: mockOperativo,
+        ubicacionRepository: mockUbicacion,
+        direccionRepository: mockDireccion,
+      );
+
+      await vm.iniciar();
+      await Future<void>.delayed(Duration.zero);
+      expect(vm.posicion, isNull);
+      expect(vm.distancia(DatosDemo.bache131), isNull);
+
+      // Por ejemplo, al tocar «Centrar» después de encender la ubicación
+      await vm.actualizarPosicion();
+      expect(vm.posicion, isNotNull);
+      expect(vm.distancia(DatosDemo.bache131), isNotNull);
+
+      // Si un intento posterior falla, se queda la última posición buena
+      await vm.actualizarPosicion();
+      expect(vm.posicion, isNotNull);
     });
 
     test('Sin conexión cambia estado a ConError con mensaje traducido', () async {

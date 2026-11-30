@@ -1,12 +1,8 @@
-import 'dart:async';
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:provider/provider.dart';
 
-import '../../../domain/entities/coordenada.dart';
 import '../../../domain/entities/estado_incidencia.dart';
 import '../../../domain/entities/incidencia_resumen.dart';
 import '../../../domain/entities/prioridad.dart';
@@ -16,10 +12,10 @@ import '../../core/theme/app_theme.dart';
 import '../../core/widgets/barra_principal.dart';
 import '../../core/widgets/estado_chip.dart';
 import '../../core/widgets/estado_vacio.dart';
+import '../../core/widgets/mapa_incidencias.dart';
 import '../../core/widgets/prioridad_simbolo.dart';
 import '../../routing/rutas.dart';
 import '../confirmar_inicio_atencion.dart';
-import 'iconos_mapa.dart';
 import 'mapa_asignadas_viewmodel.dart';
 
 /// D5 Mapa de asignadas (HU-14): muestra incidencias asignadas con el color de
@@ -32,12 +28,8 @@ class MapaAsignadasScreen extends StatefulWidget {
 }
 
 class _MapaAsignadasScreenState extends State<MapaAsignadasScreen> {
-  static const _centroRespaldo = LatLng(18.9220, -99.2340);
-
-  final _iconos = IconosMapa();
+  /// Lo entrega [MapaIncidencias] al crearse; lo usan los botones de zoom y centrar.
   GoogleMapController? _controller;
-  bool _mapaListo = false;
-  bool _camaraAjustada = false;
 
   @override
   void dispose() {
@@ -45,174 +37,28 @@ class _MapaAsignadasScreenState extends State<MapaAsignadasScreen> {
     super.dispose();
   }
 
-  Future<void> _prepararIconos(MapaAsignadasViewModel vm) async {
-    if (!_mapaListo) return;
-    var huboNuevos = false;
-    final seleccion = vm.seleccionada?.id;
-
-    for (final (indice, item) in vm.incidencias.indexed) {
-      final numero = indice + 1;
-      final esSeleccionado = item.id == seleccion;
-      final distancia = esSeleccionado ? vm.distanciaCorta(item) : null;
-      if (_iconos.iconoCacheado(
-            prioridad: item.prioridad,
-            numero: numero,
-            seleccionado: esSeleccionado,
-            distancia: distancia,
-          ) ==
-          null) {
-        await _iconos.obtenerPin(
-          prioridad: item.prioridad,
-          numero: numero,
-          seleccionado: esSeleccionado,
-          distancia: distancia,
-        );
-        huboNuevos = true;
-      }
-    }
-
-    if (vm.posicion != null && _iconos.miPosicionCacheado == null) {
-      await _iconos.obtenerMiPosicion();
-      huboNuevos = true;
-    }
-
-    if (huboNuevos && mounted) {
-      setState(() {});
-    }
-  }
-
-  CameraPosition _camaraInicial(MapaAsignadasViewModel vm) {
-    final pos = vm.posicion;
-    if (pos != null) {
-      return CameraPosition(target: LatLng(pos.latitud, pos.longitud), zoom: 13.5);
-    }
-    final items = vm.incidencias;
-    if (items.isNotEmpty) {
-      return CameraPosition(target: LatLng(items.first.latitud, items.first.longitud), zoom: 13.5);
-    }
-    return const CameraPosition(target: _centroRespaldo, zoom: 13.5);
-  }
-
-  Future<void> _ajustarCamara(MapaAsignadasViewModel vm) async {
-    final controller = _controller;
-    if (controller == null) return;
-    final puntos = <LatLng>[
-      for (final item in vm.incidencias) LatLng(item.latitud, item.longitud),
-      if (vm.posicion case final p?) LatLng(p.latitud, p.longitud),
-    ];
-    if (puntos.isEmpty) return;
-    if (puntos.length == 1) {
-      await controller.animateCamera(CameraUpdate.newLatLngZoom(puntos.first, 15));
-      return;
-    }
-
-    var minLat = puntos.first.latitude;
-    var maxLat = puntos.first.latitude;
-    var minLng = puntos.first.longitude;
-    var maxLng = puntos.first.longitude;
-    for (final p in puntos.skip(1)) {
-      minLat = math.min(minLat, p.latitude);
-      maxLat = math.max(maxLat, p.latitude);
-      minLng = math.min(minLng, p.longitude);
-      maxLng = math.max(maxLng, p.longitude);
-    }
-
-    // Evita bounds degenerados si todos los puntos coinciden exactamente
-    if ((maxLat - minLat).abs() < 0.0005 && (maxLng - minLng).abs() < 0.0005) {
-      await controller.animateCamera(CameraUpdate.newLatLngZoom(puntos.first, 15));
-      return;
-    }
-
-    final bounds = LatLngBounds(
-      southwest: LatLng(minLat, minLng),
-      northeast: LatLng(maxLat, maxLng),
-    );
-    await controller.animateCamera(CameraUpdate.newLatLngBounds(bounds, 72));
-  }
-
+  /// Sin ubicación todavía, «Centrar» la vuelve a pedir (permiso y encender la ubicación si hace falta).
   Future<void> _centrar(MapaAsignadasViewModel vm) async {
+    if (vm.posicion == null) await vm.actualizarPosicion();
     final controller = _controller;
-    if (controller == null) return;
+    if (!mounted || controller == null) return;
     final pos = vm.posicion;
     if (pos != null) {
-      await controller.animateCamera(
-        CameraUpdate.newLatLngZoom(LatLng(pos.latitud, pos.longitud), 14.5),
-      );
+      await controller.animateCamera(CameraUpdate.newLatLngZoom(LatLng(pos.latitud, pos.longitud), 14.5));
       return;
     }
-    await _ajustarCamara(vm);
+    await encuadrarMapa(controller, [for (final i in vm.incidencias) LatLng(i.latitud, i.longitud)]);
   }
 
-  Set<Marker> _marcadores(MapaAsignadasViewModel vm) {
-    final markers = <Marker>{};
-    final seleccion = vm.seleccionada?.id;
-
-    for (final (indice, item) in vm.incidencias.indexed) {
-      final numero = indice + 1;
-      final esSeleccionado = item.id == seleccion;
-      final distancia = esSeleccionado ? vm.distanciaCorta(item) : null;
-      final icono =
-          _iconos.iconoCacheado(
-            prioridad: item.prioridad,
-            numero: numero,
-            seleccionado: esSeleccionado,
-            distancia: distancia,
-          ) ??
-          IconosMapa.respaldoPrioridad(item.prioridad);
-
-      markers.add(
-        Marker(
-          markerId: MarkerId('incidencia_${item.id}'),
-          position: LatLng(item.latitud, item.longitud),
-          icon: icono,
-          anchor: _mapaListo ? const Offset(0.5, 0.93) : const Offset(0.5, 1.0),
-          zIndexInt: esSeleccionado ? 2 : 1,
-          onTap: () => vm.seleccionar(item.id),
-        ),
-      );
-    }
-
-    if (vm.posicion case final Coordenada pos) {
-      markers.add(
-        Marker(
-          markerId: const MarkerId('mi_posicion'),
-          position: LatLng(pos.latitud, pos.longitud),
-          icon: _iconos.miPosicionCacheado ?? BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueBlue),
-          anchor: _mapaListo ? const Offset(0.5, 0.27) : const Offset(0.5, 1.0),
-          zIndexInt: 3,
-          infoWindow: const InfoWindow(title: 'Tú estás aquí'),
-        ),
-      );
-    }
-
-    return markers;
-  }
-
-  Set<Circle> _circulos(MapaAsignadasViewModel vm) {
-    final pos = vm.posicion;
-    if (pos == null) return const {};
-    return {
-      Circle(
-        circleId: const CircleId('mi_posicion_halo'),
-        center: LatLng(pos.latitud, pos.longitud),
-        radius: 60,
-        fillColor: AppColors.primary.withValues(alpha: 0.14),
-        strokeWidth: 0,
-      ),
-    };
-  }
-
-  Set<Polyline> _rutas(MapaAsignadasViewModel vm) {
+  /// Línea punteada del operativo al punto elegido (en línea recta, no es una ruta de calles).
+  Set<Polyline> _lineaAlPunto(MapaAsignadasViewModel vm) {
     final pos = vm.posicion;
     final item = vm.seleccionada;
     if (pos == null || item == null) return const {};
     return {
       Polyline(
-        polylineId: const PolylineId('ruta_seleccionada'),
-        points: [
-          LatLng(pos.latitud, pos.longitud),
-          LatLng(item.latitud, item.longitud),
-        ],
+        polylineId: const PolylineId('linea_al_punto'),
+        points: [LatLng(pos.latitud, pos.longitud), LatLng(item.latitud, item.longitud)],
         color: AppColors.primary,
         width: 4,
         patterns: [PatternItem.dash(18), PatternItem.gap(12)],
@@ -239,91 +85,67 @@ class _MapaAsignadasScreenState extends State<MapaAsignadasScreen> {
         ),
       ),
       body: Consumer<MapaAsignadasViewModel>(
-        builder: (context, vm, _) {
-          if (_mapaListo && vm.estado is Listo) {
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (!mounted) return;
-              unawaited(_prepararIconos(vm));
-              if (!_camaraAjustada && vm.incidencias.isNotEmpty) {
-                _camaraAjustada = true;
-                unawaited(_ajustarCamara(vm));
-              }
-            });
-          }
-
-          return switch (vm.estado) {
-            Cargando() => const Center(child: CircularProgressIndicator()),
-            ConError(:final mensaje) => EstadoVacio.error(mensaje: mensaje, onReintentar: vm.cargar),
-            Listo() when vm.totalTodas == 0 => const EstadoVacio(
-              icono: Icons.inbox_outlined,
-              titulo: 'No tienes incidencias asignadas',
-              mensaje: 'Cuando el administrador te asigne una, aparecerá aquí.',
-            ),
-            Listo() => Stack(
-              children: [
-                GoogleMap(
-                  key: const Key('mapa_asignadas_google'),
-                  initialCameraPosition: _camaraInicial(vm),
-                  markers: _marcadores(vm),
-                  circles: _circulos(vm),
-                  polylines: _rutas(vm),
-                  compassEnabled: false,
-                  mapToolbarEnabled: false,
-                  myLocationButtonEnabled: false,
-                  myLocationEnabled: false,
-                  zoomControlsEnabled: false,
-                  onTap: (_) => vm.limpiarSeleccion(),
-                  onMapCreated: (controller) {
-                    _controller = controller;
-                    _mapaListo = true;
-                    unawaited(_prepararIconos(vm));
-                    if (vm.incidencias.isNotEmpty) {
-                      _camaraAjustada = true;
-                      unawaited(_ajustarCamara(vm));
-                    }
-                  },
+        builder: (context, vm, _) => switch (vm.estado) {
+          Cargando() => const Center(child: CircularProgressIndicator()),
+          ConError(:final mensaje) => EstadoVacio.error(mensaje: mensaje, onReintentar: vm.cargar),
+          Listo() when vm.totalTodas == 0 => const EstadoVacio(
+            icono: Icons.inbox_outlined,
+            titulo: 'No tienes incidencias asignadas',
+            mensaje: 'Cuando el administrador te asigne una, aparecerá aquí.',
+          ),
+          Listo() => Stack(
+            children: [
+              MapaIncidencias(
+                key: const Key('mapa_asignadas'),
+                incidencias: vm.incidencias,
+                seleccionadaId: vm.seleccionada?.id,
+                etiquetaSeleccionada: vm.seleccionada == null ? null : vm.distanciaCorta(vm.seleccionada!),
+                posicion: vm.posicion,
+                polilineas: _lineaAlPunto(vm),
+                onTocarPunto: vm.seleccionar,
+                onTocarMapa: (_) => vm.limpiarSeleccion(),
+                onMapaCreado: (controller) => _controller = controller,
+              ),
+              Positioned(
+                top: 12,
+                left: 0,
+                right: 0,
+                child: _BarraFiltrosMapa(vm: vm),
+              ),
+              if (vm.incidencias.isEmpty)
+                const Positioned(
+                  top: 60,
+                  left: 16,
+                  child: _AvisoSinCoincidencias(),
                 ),
-                Positioned(
-                  top: 12,
-                  left: 0,
-                  right: 0,
-                  child: _BarraFiltrosMapa(vm: vm),
+              Positioned(
+                top: 64,
+                right: 16,
+                child: _ControlesMapa(
+                  onCentrar: () => _centrar(vm),
+                  onAcercar: () => _controller?.animateCamera(CameraUpdate.zoomIn()),
+                  onAlejar: () => _controller?.animateCamera(CameraUpdate.zoomOut()),
                 ),
-                if (vm.incidencias.isEmpty)
-                  const Positioned(
-                    top: 60,
-                    left: 16,
-                    child: _AvisoSinCoincidencias(),
-                  ),
+              ),
+              if (vm.seleccionada case final item?)
                 Positioned(
-                  top: 64,
+                  left: 16,
                   right: 16,
-                  child: _ControlesMapa(
-                    onCentrar: () => _centrar(vm),
-                    onAcercar: () => _controller?.animateCamera(CameraUpdate.zoomIn()),
-                    onAlejar: () => _controller?.animateCamera(CameraUpdate.zoomOut()),
-                  ),
-                ),
-                if (vm.seleccionada case final item?)
-                  Positioned(
-                    left: 16,
-                    right: 16,
-                    bottom: 16,
-                    child: _FichaIncidenciaMapa(
-                      incidencia: item,
-                      direccion: vm.direccionSeleccionada,
-                      distancia: vm.distancia(item),
-                      iniciando: vm.iniciandoId == item.id,
-                      onVerDetalle: () => _abrirDetalle(context, vm, item.id),
-                      onIniciarAtencion: () => confirmarInicioAtencion(
-                        context,
-                        () => vm.iniciarAtencion(item.id),
-                      ),
+                  bottom: 16,
+                  child: _FichaIncidenciaMapa(
+                    incidencia: item,
+                    direccion: vm.direccionSeleccionada,
+                    distancia: vm.distancia(item),
+                    iniciando: vm.iniciandoId == item.id,
+                    onVerDetalle: () => _abrirDetalle(context, vm, item.id),
+                    onIniciarAtencion: () => confirmarInicioAtencion(
+                      context,
+                      () => vm.iniciarAtencion(item.id),
                     ),
                   ),
-              ],
-            ),
-          };
+                ),
+            ],
+          ),
         },
       ),
     );

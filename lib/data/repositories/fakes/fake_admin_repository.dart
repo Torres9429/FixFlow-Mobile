@@ -6,6 +6,7 @@ import '../../../domain/entities/indicadores.dart';
 import '../../../domain/entities/operativo.dart';
 import '../../../domain/entities/pagina.dart';
 import '../../../domain/entities/prioridad.dart';
+import '../../../domain/entities/zona.dart';
 import '../../../domain/repositories/admin_repository.dart';
 import 'datos_demo.dart';
 
@@ -72,6 +73,7 @@ class FakeAdminRepository implements AdminRepository {
     Prioridad? prioridad,
     String? tipoId,
     String? q,
+    Zona? zona,
     int pagina = 0,
     int tamano = 20,
   }) async {
@@ -86,6 +88,7 @@ class FakeAdminRepository implements AdminRepository {
               (estado == null || i.estado == estado) &&
               (prioridad == null || i.prioridad == prioridad) &&
               (!porTipo || (codigo != null && i.tipoCodigo == codigo)) &&
+              (zona == null || zona.contiene(i.latitud, i.longitud)) &&
               (consulta.isEmpty ||
                   i.folio.toLowerCase().contains(consulta) ||
                   i.tipo.toLowerCase().contains(consulta)),
