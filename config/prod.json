@@ -1,6 +1,6 @@
 {
   "ENV": "prod",
-  "API_BASE_URL": "http://192.168.0.23:8080/api",
+  "API_BASE_URL": "http://3.233.15.255:8083/api",
   "LOG_HTTP": "false",
   "FIREBASE": "true"
 }

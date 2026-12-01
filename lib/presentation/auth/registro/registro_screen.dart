@@ -275,7 +275,7 @@ class _Marca extends StatelessWidget {
 
     return Column(
       children: [
-        const LogoFixFlow(conSombra: true),
+        const LogoFixFlow(lado: 72, conSombra: true, conImagen: true),
         const SizedBox(height: 12),
         Text(
           'FixFlow',
