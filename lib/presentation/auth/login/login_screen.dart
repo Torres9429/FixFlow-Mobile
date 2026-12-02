@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/config/app_config.dart';
 import '../../../domain/validators/campos_validators.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
@@ -212,7 +213,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 const SizedBox(height: 32),
                 Text(
-                  'Versión 1.0.0',
+                  'Versión ${AppConfig.version}',
                   textAlign: TextAlign.center,
                   style: text.bodySmall?.copyWith(
                     fontSize: 13,
@@ -239,7 +240,7 @@ class _Marca extends StatelessWidget {
 
     return Column(
       children: [
-        const LogoFixFlow(conSombra: true),
+        const LogoFixFlow(lado: 72, conSombra: true, conImagen: true),
         const SizedBox(height: 12),
         Text(
           'FixFlow',
